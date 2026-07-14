@@ -21,7 +21,7 @@ Field-level units and gotchas: **[[Data & Units]]**.
 
 ## Two coordinators (split by cadence)
 
-Live values change often and are cheap; history is heavy (~90 days, paginated) and changes slowly. Re-fetching everything on the fast cadence would be wasteful and rough on an unofficial API — so there are **two `DataUpdateCoordinator`s**:
+Live values change often and are cheap; history is heavy (~90 days, paginated) and changes slowly. Re-fetching everything on the fast cadence would be wasteful and rough on an unofficial API - so there are **two `DataUpdateCoordinator`s**:
 
 | Coordinator | Default | Min | Fetches |
 |-------------|---------|-----|---------|
@@ -40,11 +40,11 @@ Login is a form `POST` to `api/.../login2` with fields `l` (email), `p` (passwor
 
 Login returns `{sessionkey, username, userKey}`:
 
-- **`username`** becomes the config-entry/device title — that's why your device is named after your Suunto handle.
+- **`username`** becomes the config-entry/device title - that's why your device is named after your Suunto handle.
 - **`userKey`** is the config-entry unique id (de-dupes the same account).
 - **`sessionkey`** is the bearer token used for all subsequent requests; it is cached and reused across restarts.
 
-> Key material is extracted from a specific Suunto Android app version. On a **major app version bump** the embedded constants may need refreshing (the same “key rotation” concept as suuntool). The credential model (password used once, token persisted) is described in **[[Configuration]]** and **[[Privacy & Disclaimer]]**.
+> Key material is extracted from a specific Suunto Android app version. On a **major app version bump** the embedded constants may need refreshing (the same "key rotation" concept as suuntool). The credential model (password used once, token persisted) is described in **[[Configuration]]** and **[[Privacy & Disclaimer]]**.
 
 ---
 
@@ -68,5 +68,5 @@ Login returns `{sessionkey, username, userKey}`:
 ## Platform / HA API notes
 
 - Platforms: `["sensor", "calendar"]`.
-- Minimum HA: **2024.12.0**. Uses `entry.runtime_data` (2024.5+), `DataUpdateCoordinator(config_entry=…)` (2024.8+), modern reauth helpers (2024.8+), the `OptionsFlow` `config_entry` property (2024.11+), and PEP 695 `type` aliases (Py 3.12).
+- Minimum HA: **2024.12.0**. Uses `entry.runtime_data` (2024.5+), `DataUpdateCoordinator(config_entry=...)` (2024.8+), modern reauth helpers (2024.8+), the `OptionsFlow` `config_entry` property (2024.11+), and PEP 695 `type` aliases (Py 3.12).
 - `manifest.json` declares `after_dependencies: ["recorder"]` for the statistics import.

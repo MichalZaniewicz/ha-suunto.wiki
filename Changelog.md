@@ -1,13 +1,18 @@
 Notable changes per release. Releases are published on GitHub (HACS reads them); beta pre-releases are tagged `X.Y.ZbN`. This mirrors `CHANGELOG.md` in the repo.
 
+## 1.0.12
+- **Workout start location** - a new `last_workout_location` sensor exposing the last workout's start latitude/longitude (decoded from the GPS track) as attributes, so it can be plotted on a Map card. Indoor workouts with no GPS show as unknown. Start coordinates (`start_lat`/`start_lon`) are also on every entry of the Recent workouts attribute. See [[Dashboard Examples]].
+- **Recovered-at** sensor (`recovery_until`) - a timestamp for when the last workout's recovery countdown finishes (workout end + recovery time).
+- **Lifetime by activity** sensor - lifetime totals split per sport (distance/time/count/energy for each activity type) in the sensor's `activities` attribute. See [[Dashboard Examples]].
+
 ## 1.0.11
-- **Workouts calendar** — a `calendar` entity exposing every past workout as a browsable event (activity, distance, duration / HR / TSS). See [[Workouts Calendar & Recent]].
-- **Recent workouts** sensor — the last 15 sessions in its attributes for a list/table card.
-- Activity-type names mapped: Walking, Soccer, Volleyball, Trekking, Kayaking (previously shown as “Activity N”). See [[Activity Types]].
+- **Workouts calendar** - a `calendar` entity exposing every past workout as a browsable event (activity, distance, duration / HR / TSS). See [[Workouts Calendar & Recent]].
+- **Recent workouts** sensor - the last 15 sessions in its attributes for a list/table card.
+- Activity-type names mapped: Walking, Soccer, Volleyball, Trekking, Kayaking (previously shown as "Activity N"). See [[Activity Types]].
 - README documents the calendar / recent list with a screenshot.
 
 ## 1.0.10
-- Docs only: example dashboard + long-term statistics screenshots in the README; removed the developer-facing “Verification status” section.
+- Docs only: example dashboard + long-term statistics screenshots in the README; removed the developer-facing "Verification status" section.
 
 ## 1.0.9
 - Sleep **wake-up time** sensor (derived as the end of the last sleep fragment; the API has no explicit wake field).
@@ -19,7 +24,7 @@ Notable changes per release. Releases are published on GitHub (HACS reads them);
 
 ## 1.0.7
 - **Hourly long-term statistics** for fast-changing metrics (heart rate, steps, energy, recovery), with dense workout heart-rate folded into the HR series so an intraday curve backfills retroactively after a late sync. See [[Long-term Statistics]].
-- Fixed the 7-day sensors' “notch” caused by the eventually-consistent workouts list (per-key cache with a grace window).
+- Fixed the 7-day sensors' "notch" caused by the eventually-consistent workouts list (per-key cache with a grace window).
 
 ## 1.0.6
 - Stride length only for foot-based activities.
@@ -33,5 +38,5 @@ Notable changes per release. Releases are published on GitHub (HACS reads them);
 ## 1.0.3
 - Inline brand icons so the integration-page icon shows (HA 2026.3+).
 
-## 1.0.0 – 1.0.2
+## 1.0.0 - 1.0.2
 - Initial releases: email/password login via the Sports Tracker backend; sleep / recovery / 24-7 activity / workout sensors; lifetime stats; derived training-load (CTL/ATL/TSB, ACWR) and recovery (HRV/RHR baselines, Readiness) metrics; brand assets.

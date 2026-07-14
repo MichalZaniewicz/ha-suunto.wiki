@@ -1,13 +1,13 @@
-Ideas and snippets for using the sensors in automations, template sensors and notifications. Adjust the `sensor.suunto_…` prefix to your device (see [[Sensors]]).
+Ideas and snippets for using the sensors in automations, template sensors and notifications. Adjust the `sensor.suunto_...` prefix to your device (see [[Sensors]]).
 
-> The integration is read-only — there are no actions/services to call. These examples *consume* its sensors.
+> The integration is read-only - there are no actions/services to call. These examples *consume* its sensors.
 
 ---
 
 ## Notify when readiness is low
 
 ```yaml
-alias: Suunto — low readiness in the morning
+alias: Suunto - low readiness in the morning
 triggers:
   - trigger: time
     at: "07:30:00"
@@ -20,7 +20,7 @@ actions:
     data:
       title: "Take it easy today"
       message: >
-        Readiness {{ states('sensor.suunto_readiness') }} —
+        Readiness {{ states('sensor.suunto_readiness') }} -
         HRV {{ states('sensor.suunto_sleep_hrv') }} ms,
         slept {{ states('sensor.suunto_sleep_duration') }} h.
 ```
@@ -28,7 +28,7 @@ actions:
 ## Warn on a spiking ACWR (injury-risk zone)
 
 ```yaml
-alias: Suunto — ACWR high
+alias: Suunto - ACWR high
 triggers:
   - trigger: numeric_state
     entity_id: sensor.suunto_acwr
@@ -39,7 +39,7 @@ actions:
       title: "Training load spiking"
       message: >
         Acute:chronic load ratio is {{ states('sensor.suunto_acwr') }}
-        (sweet spot ~0.8–1.3). Consider an easier day.
+        (sweet spot ~0.8-1.3). Consider an easier day.
 ```
 
 ## Announce a freshly-synced workout
@@ -47,7 +47,7 @@ actions:
 `last_workout_start` is a timestamp; fire when it changes to a new value.
 
 ```yaml
-alias: Suunto — new workout synced
+alias: Suunto - new workout synced
 triggers:
   - trigger: state
     entity_id: sensor.suunto_last_workout_start
@@ -104,7 +104,7 @@ template:
 
 ```jinja
 {% for w in state_attr('sensor.suunto_workouts_recent', 'workouts') %}
-{{ w.activity }} — {{ (w.distance_meters / 1000) | round(1) }} km
+{{ w.activity }} - {{ (w.distance_meters / 1000) | round(1) }} km
 {% endfor %}
 ```
 

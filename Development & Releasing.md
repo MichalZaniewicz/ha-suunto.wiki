@@ -21,7 +21,7 @@ custom_components/suunto_app/
 
 ## Design principles
 
-- **`metrics.py` is pure** — no Home Assistant or network imports — so the training-load and recovery maths are unit-tested deterministically. Keep new computation there.
+- **`metrics.py` is pure** - no Home Assistant or network imports - so the training-load and recovery maths are unit-tested deterministically. Keep new computation there.
 - **Two coordinators, split by cadence** (live vs history). New sensors declare a `source` (`fast`/`daily`); don't add heavy fetches to the fast path.
 - **Map fields once, in the coordinator.** Sensors read already-converted values via `value_fn`. Unit conversions (the [[Data & Units]] gotchas) live in the coordinator, not the sensor.
 - **Fail soft.** A flaky single stream should leave its section empty, not blank everything; only a true auth error escalates to reauth.
@@ -31,12 +31,12 @@ custom_components/suunto_app/
 CI runs **hassfest** (manifest correctness) and **HACS validation**. Before opening a PR:
 
 - Keep `manifest.json` valid and the **version in sync** with the release tag (see below).
-- Verify any new **MDI icon name actually exists** — invalid names render **blank with no error**. Check `https://raw.githubusercontent.com/Templarian/MaterialDesign-SVG/master/svg/<name>.svg` returns 200.
-- The HA minimum (`2024.12.0`) gates which APIs you can use — see the list in [[Architecture]].
+- Verify any new **MDI icon name actually exists** - invalid names render **blank with no error**. Check `https://raw.githubusercontent.com/Templarian/MaterialDesign-SVG/master/svg/<name>.svg` returns 200.
+- The HA minimum (`2024.12.0`) gates which APIs you can use - see the list in [[Architecture]].
 
 ## Releasing (HACS update detection)
 
-HACS detects updates from **GitHub Releases (tags)** — *not* the manifest alone and *not* plain commits. To ship:
+HACS detects updates from **GitHub Releases (tags)** - *not* the manifest alone and *not* plain commits. To ship:
 
 1. Bump `manifest.json` `version`.
 2. Push.
@@ -46,10 +46,10 @@ HACS detects updates from **GitHub Releases (tags)** — *not* the manifest alon
 
 | Channel | Branch | Release type | Tag |
 |---------|--------|--------------|-----|
-| **Production** | `main` | normal release (“Latest”) | `X.Y.Z` |
+| **Production** | `main` | normal release ("Latest") | `X.Y.Z` |
 | **Beta** | `beta` | **pre-release** | `X.Y.ZbN` (PEP 440 beta, e.g. `1.0.12b1`) |
 
-HACS only offers pre-releases to users who enable **“Show beta versions”**; everyone else stays on the latest stable. Typical flow: commit to `beta` → bump manifest to `…bN` → cut a pre-release → when stable, merge `beta` → `main`, bump to `X.Y.Z`, cut a normal release, then start the next beta.
+HACS only offers pre-releases to users who enable **"Show beta versions"**; everyone else stays on the latest stable. Typical flow: commit to `beta` → bump manifest to `...bN` → cut a pre-release → when stable, merge `beta` → `main`, bump to `X.Y.Z`, cut a normal release, then start the next beta.
 
 ## Update the changelog
 

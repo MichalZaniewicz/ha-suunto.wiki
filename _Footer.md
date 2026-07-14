@@ -1,1 +1,1 @@
-[ha-suunto](https://github.com/MichalZaniewicz/ha-suunto) · Unofficial Suunto integration for Home Assistant · Not affiliated with Suunto / Amer Sports / Sports-Tracker · [Report an issue](https://github.com/MichalZaniewicz/ha-suunto/issues)
+[ha-suunto](https://github.com/MichalZaniewicz/ha-suunto) - Unofficial Suunto integration for Home Assistant - Not affiliated with Suunto / Amer Sports / Sports-Tracker - [Report an issue](https://github.com/MichalZaniewicz/ha-suunto/issues)

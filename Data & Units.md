@@ -1,4 +1,4 @@
-Reference for the backend fields and — importantly — their **units**, which are non-obvious and have bitten this project before. These are confirmed against a live account. If you build templates or debug values, trust this page.
+Reference for the backend fields and - importantly - their **units**, which are non-obvious and have bitten this project before. These are confirmed against a live account. If you build templates or debug values, trust this page.
 
 ## Backends
 
@@ -17,40 +17,40 @@ See **[[Architecture]]** for how these feed the two coordinators.
 
 | Domain | Field | Stored as | Convert |
 |--------|-------|-----------|---------|
-| **Sleep** | `hrAvg`, `hrMin` | **Hz** | ×60 → bpm |
-| | `quality`, `maxSpo2` | **0..1** | ×100 → % |
-| | `avgHrv` | ms | — |
-| | `duration`, `deepSleepDuration`, … | seconds | ÷60 → min, ÷3600 → h |
-| **Recovery** | `balance` | **0..1** | ×100 → % |
+| **Sleep** | `hrAvg`, `hrMin` | **Hz** | x60 → bpm |
+| | `quality`, `maxSpo2` | **0..1** | x100 → % |
+| | `avgHrv` | ms | - |
+| | `duration`, `deepSleepDuration`, ... | seconds | /60 → min, /3600 → h |
+| **Recovery** | `balance` | **0..1** | x100 → % |
 | | `stressState` | enum int | not a fraction |
-| **Activity (24/7)** | `hr` | **Hz** | ×60 → bpm |
-| | `energyConsumption` | **calories** | ÷1000 → kcal |
+| **Activity (24/7)** | `hr` | **Hz** | x60 → bpm |
+| | `energyConsumption` | **calories** | /1000 → kcal |
 | | `stepCount` | steps | sum today |
-| **Workouts** | `avgSpeed`, `maxSpeed` | m/s | ×3.6 → km/h |
-| | `avgPace` | **already min/km** | — |
+| **Workouts** | `avgSpeed`, `maxSpeed` | m/s | x3.6 → km/h |
+| | `avgPace` | **already min/km** | - |
 | | `hrdata.workoutAvgHR/MaxHR/userMaxHR` | **already bpm** | no Hz here! |
-| | `timeInZone0..5` | **centiseconds** | ÷6000 → min |
+| | `timeInZone0..5` | **centiseconds** | /6000 → min |
 | | `totalDistance`, `totalAscent` | m | |
 | | `totalTime` | s | |
-| | `energyConsumption` | **kcal** (per workout) | — |
-| | `recoveryTime` | s | ÷3600 → h |
+| | `energyConsumption` | **kcal** (per workout) | - |
+| | `recoveryTime` | s | /3600 → h |
 | **Lifetime stats** | `totalDistanceSum` | m | |
 | | `totalTimeSum` | s | |
 | | `totalEnergyConsumptionSum` | kcal | |
 
-> ⚠️ The two HR representations differ: **24/7 and sleep HR are in Hz** (×60), but **workout HR is already bpm**. Energy is **calories** in the 24/7 activity stream (÷1000) but **kcal** per workout. Zone times are **centiseconds** (÷6000 → min, and they sum to roughly `totalTime`).
+> ⚠️ The two HR representations differ: **24/7 and sleep HR are in Hz** (x60), but **workout HR is already bpm**. Energy is **calories** in the 24/7 activity stream (/1000) but **kcal** per workout. Zone times are **centiseconds** (/6000 → min, and they sum to roughly `totalTime`).
 
 ---
 
 ## Sleep night aggregation
 
-A single night is returned as **multiple fragments** — one per wake-up. The Suunto app shows their **sum**. The integration reproduces that:
+A single night is returned as **multiple fragments** - one per wake-up. The Suunto app shows their **sum**. The integration reproduces that:
 
-- Fragments are grouped by a **noon-to-noon key**: `(local_timestamp − 12h).date()`. This keeps a night that crosses midnight together and splits consecutive nights correctly.
+- Fragments are grouped by a **noon-to-noon key**: `(local_timestamp - 12h).date()`. This keeps a night that crosses midnight together and splits consecutive nights correctly.
 - **Durations are summed**; **rates (HR, HRV, SpO₂) are duration-weighted** across the fragments.
 - **Wake-up time** is derived as the end of the **last** fragment (the API has no explicit wake field).
 
-Some fields (light/REM sleep, SpO₂, HRV) are **absent on some watch models** — the corresponding sensors then read `unknown`.
+Some fields (light/REM sleep, SpO₂, HRV) are **absent on some watch models** - the corresponding sensors then read `unknown`.
 
 ---
 
@@ -61,13 +61,34 @@ Some fields (light/REM sleep, SpO₂, HRV) are **absent on some watch models** �
 | 24/7 `activity` (HR / steps / energy) | every **~10 min** |
 | `recovery` (balance / stress) | every **~30 min** |
 | Workout HR (`workouts/{key}/data` → `heartrates`) | **~25 s** (`{t, hr, d}`) |
-| Workout FIT export (`workout/exportFit/{key}`) | ~1 s (binary; **not** used — no FIT dependency) |
+| Workout FIT export (`workout/exportFit/{key}`) | ~1 s (binary; **not** used - no FIT dependency) |
 | `sleepstages` | empty on some watches |
 
-These cadences are why the [[Long-term Statistics]] are bucketed **hourly** — that's the granularity HA supports for backdated ingestion, and it's plenty for these sources.
+These cadences are why the [[Long-term Statistics]] are bucketed **hourly** - that's the granularity HA supports for backdated ingestion, and it's plenty for these sources.
 
 ---
 
 ## Workout list eventual consistency
 
 The Sports Tracker workouts list is occasionally **eventually-consistent**: a whole workout can vanish from one response and reappear the next cycle, which would wobble every workout-derived sensor (counts, weekly volume, CTL/ATL/TSB, statistics). The integration keeps a **per-key cache with a 24-hour grace window** and re-adds a transiently-missing workout, so a single flaky fetch can't drop it. A genuinely deleted workout falls out after the grace window. (Trade-off: a real deletion/edit takes up to ~24 h to reflect.)
+
+---
+
+## Lifetime stats per activity (`allStats[]`)
+
+The lifetime-stats payload carries a top-level total **plus** an `allStats[]` list with one entry per sport. Its keys **differ** from the top-level `*Sum` fields (confirmed live):
+
+| Field | Meaning |
+|-------|---------|
+| `_id` | the `activityId` (see [[Activity Types]]) |
+| `totalDistance` | metres |
+| `totalTime` | seconds |
+| `energyConsumption` | kcal |
+| `numberOfWorkouts` | count |
+| `maxDepth` | metres (diving) |
+
+This feeds the **Lifetime by activity** sensor: state = number of sports, per-sport totals in the `activities` attribute.
+
+## Workout stop / recovery fields
+
+Each workout carries `stopTime` (epoch ms) and `recoveryTime` (seconds). The **Recovered-at** sensor is derived as `stopTime + recoveryTime` - the moment Suunto's recovery countdown finishes.

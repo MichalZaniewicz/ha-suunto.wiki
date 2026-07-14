@@ -20,15 +20,15 @@ Workouts carry a numeric **`activityId`**. The integration maps a known subset t
 
 ## Why the list is curated, not bulk-imported
 
-There is a larger “canonical” activity enum floating around (from the upstream `suuntool` project), but it has proven **unreliable** where it could be checked against real account data — at least ids **76** and **77** disagree with what the Suunto app actually displays for those activities. So the policy here is:
+There is a larger "canonical" activity enum floating around (from the upstream `suuntool` project), but it has proven **unreliable** where it could be checked against real account data - at least ids **76** and **77** disagree with what the Suunto app actually displays for those activities. So the policy here is:
 
 - **Live-observed labels win.** An id gets a name only after it's confirmed against real data.
 - Unverified ids stay as `Activity <id>` until confirmed, rather than risk a wrong label.
 
-If you see `Activity <number>` for one of your workouts, that's an id not yet confirmed — open an issue with the number and what the Suunto app calls it, and it can be added.
+If you see `Activity <number>` for one of your workouts, that's an id not yet confirmed - open an issue with the number and what the Suunto app calls it, and it can be added.
 
 ## Foot-based activities and stride length
 
-The **stride length** sensor (distance per cadence cycle) is only meaningful for foot sports. It is computed **only** for a set of foot-based activity ids (running, hiking, trail running, Nordic walking, treadmill, track & field, orienteering, snowshoeing, trekking, walking). For everything else (e.g. cycling, where cadence is pedal RPM) the sensor is intentionally left empty rather than showing a nonsensical “stride”.
+The **stride length** sensor (distance per cadence cycle) is only meaningful for foot sports. It is computed **only** for a set of foot-based activity ids (running, hiking, trail running, Nordic walking, treadmill, track & field, orienteering, snowshoeing, trekking, walking). For everything else (e.g. cycling, where cadence is pedal RPM) the sensor is intentionally left empty rather than showing a nonsensical "stride".
 
-> **Cadence unit caveat:** the cadence sensor's unit is `rpm`, which is correct for cycling. For running, cadence may be steps/min (spm) or Suunto cycle-rpm depending on the watch — interpret accordingly.
+> **Cadence unit caveat:** the cadence sensor's unit is `rpm`, which is correct for cycling. For running, cadence may be steps/min (spm) or Suunto cycle-rpm depending on the watch - interpret accordingly.

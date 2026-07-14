@@ -1,6 +1,6 @@
-Copy-paste Lovelace cards. **Adjust the `sensor.suunto_…` prefix to match your device name** (see [[Sensors]] for how entity IDs are built). All cards are built-in to Home Assistant unless noted.
+Copy-paste Lovelace cards. **Adjust the `sensor.suunto_...` prefix to match your device name** (see [[Sensors]] for how entity IDs are built). All cards are built-in to Home Assistant unless noted.
 
-A full example dashboard ships in the repo's README screenshot — these are the building blocks.
+A full example dashboard ships in the repo's README screenshot - these are the building blocks.
 
 ---
 
@@ -36,7 +36,7 @@ cards:
     severity: { green: 0.8, yellow: 1.3, red: 1.5 }
 ```
 
-> Note: HA gauge `severity` thresholds are *ascending* — tune to taste; the values above are a starting point.
+> Note: HA gauge `severity` thresholds are *ascending* - tune to taste; the values above are a starting point.
 
 ---
 
@@ -150,6 +150,31 @@ entities:
   - entity: sensor.suunto_last_avg_pace
   - entity: sensor.suunto_last_tss
   - entity: sensor.suunto_recovery_time
+  - entity: sensor.suunto_recovery_until
+```
+
+## Last workout on a map
+
+The **Last workout location** sensor carries the start `latitude`/`longitude` as attributes, so it plots directly on a Map card. Indoor workouts with no GPS show as `unknown` (no marker).
+
+```yaml
+type: map
+entities:
+  - sensor.suunto_last_workout_location
+```
+
+## Lifetime totals per sport (table)
+
+The **Lifetime by activity** sensor keeps a per-sport breakdown in its `activities` attribute (each with `activity`, `workouts`, `distance_km`, `time_hours`, `energy_kcal`). Render it with a Markdown card:
+
+```yaml
+type: markdown
+content: |
+  | Sport | Workouts | Distance | Time |
+  | --- | --: | --: | --: |
+  {% for a in state_attr('sensor.suunto_lifetime_by_activity', 'activities') -%}
+  | {{ a.activity }} | {{ a.workouts }} | {{ a.distance_km }} km | {{ a.time_hours }} h |
+  {% endfor %}
 ```
 
 ## Workouts calendar + recent list
