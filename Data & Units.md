@@ -24,13 +24,16 @@ See **[[Architecture]]** for how these feed the two coordinators.
 | **Recovery** | `balance` | **0..1** | x100 → % |
 | | `stressState` | enum int | not a fraction |
 | **Activity (24/7)** | `hr` | **Hz** | x60 → bpm |
-| | `energyConsumption` | **calories** | /1000 → kcal |
+| | `energyConsumption` | **joules** | /4186.8 → kcal. **Active** energy (above rest), so idle intervals are exactly 0. |
 | | `stepCount` | steps | sum today |
 | **Workouts** | `avgSpeed`, `maxSpeed` | m/s | x3.6 → km/h |
 | | `avgPace` | **already min/km** | - |
 | | `hrdata.workoutAvgHR/MaxHR/userMaxHR` | **already bpm** | no Hz here! |
 | | `timeInZone0..5` | **centiseconds** | /6000 → min |
-| | `totalDistance`, `totalAscent` | m | |
+| | `totalDistance`, `totalAscent`, `totalDescent` | m | |
+| | `minAltitude`, `maxAltitude` | **decimetres** | /10 → m. Unlike ascent/descent, which really are metres. `0/0` means no barometer reading (indoor). |
+| | `extensions[].SummaryExtension.pte` | 1..5 | Peak Training Effect, Suunto's own session-impact rating. |
+| | `extensions[].SummaryExtension.ascentTime`/`descentTime` | s | /60 → min |
 | | `totalTime` | s | |
 | | `energyConsumption` | **kcal** (per workout) | - |
 | | `recoveryTime` | s | /3600 → h |
@@ -38,7 +41,13 @@ See **[[Architecture]]** for how these feed the two coordinators.
 | | `totalTimeSum` | s | |
 | | `totalEnergyConsumptionSum` | kcal | |
 
-> ⚠️ The two HR representations differ: **24/7 and sleep HR are in Hz** (x60), but **workout HR is already bpm**. Energy is **calories** in the 24/7 activity stream (/1000) but **kcal** per workout. Zone times are **centiseconds** (/6000 → min, and they sum to roughly `totalTime`).
+> ⚠️ Three traps, all found the hard way:
+>
+> - **HR is represented two ways**: 24/7 and sleep HR are in **Hz** (x60), workout HR is **already bpm**.
+> - **Energy is joules** in the 24/7 activity stream (/4186.8 → kcal) but **kcal** per workout. Reading the stream as calories inflated every figure by 4.19x (fixed in 1.0.14).
+> - **Altitude is decimetres** (`minAltitude`/`maxAltitude`, /10) while ascent and descent are metres. Reading it as metres turned an alpine hike into "26788 m" (fixed in 1.0.14).
+>
+> Zone times are **centiseconds** (/6000 → min, and they sum to roughly `totalTime`).
 
 ---
 

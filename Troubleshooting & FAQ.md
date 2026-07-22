@@ -44,6 +44,22 @@ Yes, if the sync lands within the **~5-day backfill window**. Older than that wo
 
 ---
 
+### Daily energy dropped by about 4x after updating to 1.0.14
+
+That is the fix, not a regression. The 24/7 stream sends `energyConsumption` in **joules**; the integration previously read it as calories, inflating every figure by 4.19x. It is **active** energy (above resting), so it is meant to sit well below your total daily burn - idle intervals are exactly 0.
+
+Existing history is not rewritten, so expect a step in the graph. You can clear the old rows in **Developer Tools > Statistics**. See [[Data & Units]].
+
+### Altitude sensors are `unknown` after an indoor workout
+
+Intended. Altitude comes from the barometer/GPS, and an indoor session has neither - the API sends a `0/0` pair. Reporting 0 m would claim you trained at sea level, so the sensors stay empty instead.
+
+### Stride length is empty after a ride
+
+Also intended - it is only computed for foot-based activities. For cycling, cadence is pedal RPM, so a "stride" has no meaning. See [[Activity Types]].
+
+---
+
 ## Setup / install
 
 **The integration doesn't appear in "Add Integration".**

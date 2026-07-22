@@ -1,5 +1,17 @@
 Notable changes per release. Releases are published on GitHub (HACS reads them); beta pre-releases are tagged `X.Y.ZbN`. This mirrors `CHANGELOG.md` in the repo.
 
+## 1.0.14
+- **Peak Training Effect** sensor (`last_pte`) - Suunto's own 1..5 rating of the session's impact, read from the watch rather than derived. Also shown in the workouts calendar next to TSS.
+- **Climbing and altitude sensors**: descent, ascent time, descent time, and the min/max altitude range. Indoor sessions have no barometer reading, so the altitude pair stays `unknown` rather than claiming sea level.
+- Fixed: **daily energy was about 4.19x too high**. `energyConsumption` in the 24/7 stream is in **joules**, not calories. Values drop accordingly after this update; existing history is not rewritten. See [[Data & Units]].
+- Fixed: **daily steps and energy no longer inflate the long-term statistics**. Both are `total_increasing`, so Home Assistant read any dip in the eventually-consistent export as a meter reset. A dip is now clamped to the highest value already seen for that local date.
+- Fixed: the statistics import declares `unit_class`, which **Home Assistant 2026.11 will require**. Without it the whole import would have stopped on that release. See [[Long-term Statistics]].
+- Discovered while testing: `minAltitude`/`maxAltitude` arrive in **decimetres**, unlike ascent/descent which are metres.
+
+## 1.0.13
+- **VO2max**, **estimated VO2max** and **fitness age** sensors, read from the watch's own fitness data (no extra API calls). Suunto derives these from **runs and walks only**, so each sensor holds its last reading and exposes `measured_at` / `measured_from`. If the normal 90-day window contains no such workout, a one-off deeper history scan seeds them. See [[Sensors]].
+- Fixed: `strings.json` was missing the `wake_time` and `workouts_recent` entries that the English translation already had.
+
 ## 1.0.12
 - **Workout start location** - a new `last_workout_location` sensor exposing the last workout's start latitude/longitude (decoded from the GPS track) as attributes, so it can be plotted on a Map card. Indoor workouts with no GPS show as unknown. Start coordinates (`start_lat`/`start_lon`) are also on every entry of the Recent workouts attribute. See [[Dashboard Examples]].
 - **Recovered-at** sensor (`recovery_until`) - a timestamp for when the last workout's recovery countdown finishes (workout end + recovery time).

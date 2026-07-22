@@ -57,6 +57,11 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 | Last workout distance | `sensor.suunto_last_distance` | m | |
 | Last workout duration | `sensor.suunto_last_duration` | min | |
 | Last workout ascent | `sensor.suunto_last_ascent` | m | |
+| Last workout descent | `sensor.suunto_last_descent` | m | |
+| Last workout ascent time | `sensor.suunto_last_ascent_time` | min | Time spent climbing. |
+| Last workout descent time | `sensor.suunto_last_descent_time` | min | Time spent descending. |
+| Last workout min altitude | `sensor.suunto_last_min_altitude` | m | `unknown` indoors - no barometer reading. |
+| Last workout max altitude | `sensor.suunto_last_max_altitude` | m | `unknown` indoors - no barometer reading. |
 | Workout recovery time | `sensor.suunto_recovery_time` | h | Suunto's recommended recovery. |
 | Recovered at | `sensor.suunto_recovery_until` | timestamp | When the recovery countdown ends (workout end + recovery time). |
 | Last workout average heart rate | `sensor.suunto_last_avg_hr` | bpm | |
@@ -65,6 +70,7 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 | Last workout average pace | `sensor.suunto_last_avg_pace` | min/km | |
 | Last workout cadence | `sensor.suunto_last_cadence` | rpm | Unit is correct for cycling; for running it may read as cycle-rpm/spm depending on the watch. |
 | Last workout training stress (TSS) | `sensor.suunto_last_tss` | - | Drives the training-load model. |
+| Peak Training Effect (PTE) | `sensor.suunto_last_pte` | - | Suunto's own **1..5** rating of the session's impact - measured by the watch, not derived here. Also shown in the workouts calendar. |
 | Time in HR zone 1...5 | `sensor.suunto_last_zone1` ... `_zone5` | min | Five sensors. |
 
 ### Per-workout derived  *(Source: History)*
@@ -75,6 +81,18 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 | Calories per km | `sensor.suunto_last_cal_per_km` | kcal/km | |
 | Ascent rate | `sensor.suunto_last_ascent_rate` | m/h | |
 | Stride length | `sensor.suunto_last_stride` | m | **Only for foot-based activities** (empty for cycling, where cadence is pedal RPM). See [[Activity Types]]. |
+
+---
+
+## Fitness  *(Source: History)*
+
+| Sensor | Entity (example) | Unit | Notes |
+|--------|------------------|------|-------|
+| VO2max | `sensor.suunto_vo2max` | ml/kg/min | As measured by the watch. |
+| Estimated VO2max | `sensor.suunto_estimated_vo2max` | ml/kg/min | The watch's own estimate. |
+| Fitness age | `sensor.suunto_fitness_age` | years | |
+
+> Suunto derives all three from **runs and walks only** - they are always null on a ride. Each sensor therefore holds its **most recent non-null** reading from the whole fetched history, and carries `measured_at` / `measured_from` attributes so you can see how old it is. On a cycling-heavy account the value can legitimately be months old.
 
 ---
 
