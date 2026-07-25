@@ -14,7 +14,8 @@ Suunto watch ──▶ Suunto app / Sports Tracker ──▶ Home Assistant
 
 One **Suunto** device exposing:
 
-- **68 live sensors** - sleep, recovery, daily activity, last workout, lifetime totals, weekly volume, counts, and locally-computed training-load + recovery metrics.
+- **71 live sensors + 2 binary sensors** - sleep, recovery, daily activity, last workout, lifetime totals, weekly volume, counts, and locally-computed training-load + recovery metrics.
+- **A `suunto_app_new_workout` event** on the Home Assistant bus, so automations can react to a finished workout without watching a sensor. See [[Automations & Templates]].
 - **14 long-term statistics** (`suunto_app:*`) - hourly heart-rate / steps / energy / recovery curves and daily sleep / readiness / fitness trends, **backfilled retroactively** when your watch syncs late.
 - **A workouts calendar** + a **recent-workouts** list - your whole training history, browsable.
 

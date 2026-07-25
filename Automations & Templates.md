@@ -1,6 +1,53 @@
 Ideas and snippets for using the sensors in automations, template sensors and notifications. Adjust the `sensor.suunto_...` prefix to your device (see [[Sensors]]).
 
-> The integration is read-only - there are no actions/services to call. These examples *consume* its sensors.
+> The integration is read-only - there are no actions/services to call. These examples *consume* its sensors and its event.
+
+---
+
+## React to a new workout (the `suunto_app_new_workout` event)
+
+Since **1.0.15** the integration fires an event when a workout first reaches Home Assistant - that is, after your watch has synced to the Suunto app. This is the cleanest trigger for "I just finished training": no polling a sensor, no waiting for a state change that may look identical to the previous one.
+
+```yaml
+alias: Suunto - new workout notification
+triggers:
+  - trigger: event
+    event_type: suunto_app_new_workout
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      title: "{{ trigger.event.data.activity }} logged"
+      message: >
+        {{ (trigger.event.data.distance_meters | float(0) / 1000) | round(1) }} km
+        in {{ trigger.event.data.duration_minutes }} min,
+        avg HR {{ trigger.event.data.avg_hr_bpm }},
+        TSS {{ trigger.event.data.tss }}, PTE {{ trigger.event.data.pte }}.
+        Recovery {{ trigger.event.data.recovery_time_hours }} h.
+```
+
+The event data:
+
+| Field | Notes |
+|-------|-------|
+| `key` | Suunto's workout id. |
+| `activity`, `activity_id` | e.g. `Cycling` / `2` (see [[Activity Types]]). |
+| `start_time` | ISO timestamp, UTC. |
+| `duration_minutes`, `distance_meters` | |
+| `avg_hr_bpm`, `max_hr_bpm` | |
+| `tss`, `pte` | Training stress and Peak Training Effect. |
+| `recovery_time_hours` | |
+| `tags` | Suunto's own classification, e.g. `["IMPACT_LONG_AEROBIC_BASE", "COMMUTE"]`. |
+| `entry_id` | The config entry, if you run more than one account. |
+
+Filter on the classification when you only care about real training:
+
+```yaml
+conditions:
+  - condition: template
+    value_template: "{{ 'COMMUTE' not in (trigger.event.data.tags or []) }}"
+```
+
+> **It will not spam you.** The first poll after a Home Assistant restart only takes stock of the workouts that already exist, a failed fetch is not mistaken for an empty account, and a workout that surfaces more than a week after it happened is recorded silently. You only ever get events for genuinely new sessions.
 
 ---
 

@@ -33,7 +33,11 @@ See **[[Architecture]]** for how these feed the two coordinators.
 | | `totalDistance`, `totalAscent`, `totalDescent` | m | |
 | | `minAltitude`, `maxAltitude` | **decimetres** | /10 → m. Unlike ascent/descent, which really are metres. `0/0` means no barometer reading (indoor). |
 | | `extensions[].SummaryExtension.pte` | 1..5 | Peak Training Effect, Suunto's own session-impact rating. |
+| | `extensions[].SummaryExtension.peakEpoc` | ml/kg | Peak EPOC; PTE is derived from it. |
+| | `extensions[].SummaryExtension.feeling` | 1..5 | The rating you set on the watch. Absent on most workouts. |
 | | `extensions[].SummaryExtension.ascentTime`/`descentTime` | s | /60 → min |
+| | `extensions[].IntensityExtension.zones.heartRate.zoneN.lowerLimit` | bpm | Zone thresholds. **Zone 1 has none** - it is everything below zone 2 - so that zone gets an upper bound only; the top of zone 5 comes from `hrdata.userMaxHR`. |
+| | `suuntoTags` | - | Suunto's own classification, e.g. `IMPACT_LONG_AEROBIC_BASE`, `COMMUTE`. |
 | | `totalTime` | s | |
 | | `energyConsumption` | **kcal** (per workout) | - |
 | | `recoveryTime` | s | /3600 → h |

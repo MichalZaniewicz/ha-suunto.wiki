@@ -1,5 +1,13 @@
 Notable changes per release. Releases are published on GitHub (HACS reads them); beta pre-releases are tagged `X.Y.ZbN`. This mirrors `CHANGELOG.md` in the repo.
 
+## 1.0.15
+- **Heart-rate zone thresholds.** Every *time in HR zone* sensor now carries that zone's bpm range in its `lower_limit_bpm` / `upper_limit_bpm` attributes. Until now the integration reported how long you spent in zone 3 without ever saying what zone 3 was. Zone 1 gets an upper bound only (Suunto sends no lower limit for it - it is everything below zone 2) and the top of zone 5 is your max heart rate. See [[Sensors]].
+- **Three new sensors:** peak EPOC (`last_epoc`), your own feeling rating (`last_feeling`, only when you set it on the watch) and the workout type as Suunto classifies it (`last_workout_tags`, raw list in the `tags` attribute).
+- **Two binary sensors:** *Recovering* and *Workout today*. Both flip on their own clock rather than waiting for the next poll.
+- **`suunto_app_new_workout` event** for automations - the activity, start, duration, distance, HR, TSS, PTE, recovery time and tags of a workout that just arrived. Your history is never replayed as a burst of events: the first poll after a restart only takes stock, a failed fetch is not mistaken for an empty account, and a workout surfacing more than a week late is recorded silently. See [[Automations & Templates]].
+- Faster: an unchanged workout is normalized once instead of on every hourly cycle, and the workouts calendar builds its events once per update rather than on every card query.
+- None of the new data costs an extra API call - every field was already in the workout response.
+
 ## 1.0.14
 - **Peak Training Effect** sensor (`last_pte`) - Suunto's own 1..5 rating of the session's impact, read from the watch rather than derived. Also shown in the workouts calendar next to TSS.
 - **Climbing and altitude sensors**: descent, ascent time, descent time, and the min/max altitude range. Indoor sessions have no barometer reading, so the altitude pair stays `unknown` rather than claiming sea level.

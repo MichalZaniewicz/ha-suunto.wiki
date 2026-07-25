@@ -71,7 +71,10 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 | Last workout cadence | `sensor.suunto_last_cadence` | rpm | Unit is correct for cycling; for running it may read as cycle-rpm/spm depending on the watch. |
 | Last workout training stress (TSS) | `sensor.suunto_last_tss` | - | Drives the training-load model. |
 | Peak Training Effect (PTE) | `sensor.suunto_last_pte` | - | Suunto's own **1..5** rating of the session's impact - measured by the watch, not derived here. Also shown in the workouts calendar. |
-| Time in HR zone 1...5 | `sensor.suunto_last_zone1` ... `_zone5` | min | Five sensors. |
+| Peak EPOC | `sensor.suunto_last_epoc` | ml/kg | The oxygen debt the session built up. PTE is derived from it. |
+| Last workout feeling | `sensor.suunto_last_feeling` | - | Your own **1..5** rating. `unknown` unless you actually rated the session on the watch, which is most of the time. |
+| Last workout type | `sensor.suunto_last_workout_tags` | - | How Suunto itself classifies the session (`Commute`, `Impact strength`, `Impact long aerobic base`, ...). The **`tags`** attribute holds the full raw list, which is what automations should match on. |
+| Time in HR zone 1...5 | `sensor.suunto_last_zone1` ... `_zone5` | min | Five sensors. Each carries that zone's bpm range in the **`lower_limit_bpm`** / **`upper_limit_bpm`** attributes (since 1.0.15). Zone 1 is everything below zone 2, so it has an upper bound only; the top of zone 5 is your max heart rate. |
 
 ### Per-workout derived  *(Source: History)*
 
@@ -143,6 +146,22 @@ Full formulas in **[[Derived Metrics]]**.
 | HRV status | `sensor.suunto_hrv_status` | enum | `low` / `balanced` / `high` vs +/-1 SD. |
 | Resting heart rate | `sensor.suunto_resting_hr` | bpm | |
 | Resting heart rate baseline | `sensor.suunto_resting_hr_baseline` | bpm | Mean over the night series. |
+
+---
+
+## Binary sensors  *(Source: History)*
+
+Two yes/no states, on the same device. They are **not** part of the sensor count.
+
+| Binary sensor | Entity (example) | Notes |
+|---------------|------------------|-------|
+| Recovering | `binary_sensor.suunto_is_recovering` | `on` while Suunto's recovery countdown from the last workout is still running (the same deadline as *Recovered at*). |
+| Workout today | `binary_sensor.suunto_workout_today` | `on` when the newest workout started today, local time. |
+
+> Both flip on their **own clock**, not on the poll: each one schedules a state
+> write for the moment its answer changes, so *Recovering* goes `off` the minute
+> the countdown ends and *Workout today* goes `off` at midnight, instead of
+> waiting up to an hour for the next history update.
 
 ---
 
