@@ -1,6 +1,6 @@
 > **Suunto → Home Assistant** - bring your Suunto watch data (sleep, recovery, 24/7 activity, workouts, training load) into Home Assistant via the Suunto app's **Sports Tracker** backend. Email + password only. No Docker, no partner keys.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/MichalZaniewicz/ha-suunto) ![version](https://img.shields.io/badge/version-1.0.11-blue.svg)
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/MichalZaniewicz/ha-suunto) ![version](https://img.shields.io/badge/version-1.0.16-blue.svg)
 
 ```
 Suunto watch ──▶ Suunto app / Sports Tracker ──▶ Home Assistant
@@ -14,7 +14,8 @@ Suunto watch ──▶ Suunto app / Sports Tracker ──▶ Home Assistant
 
 One **Suunto** device exposing:
 
-- **71 live sensors + 2 binary sensors** - sleep, recovery, daily activity, last workout, lifetime totals, weekly volume, counts, and locally-computed training-load + recovery metrics.
+- **74 live sensors + 2 binary sensors** - sleep, recovery, daily activity, last workout (including on-site weather and route achievements), lifetime totals, weekly volume, counts, and locally-computed training-load + recovery metrics.
+- **Your actual watch model** on the device card itself (e.g. "Suunto 9 Peak Pro"), read from your most recent workout instead of a generic label.
 - **A `suunto_app_new_workout` event** on the Home Assistant bus, so automations can react to a finished workout without watching a sensor. See [[Automations & Templates]].
 - **14 long-term statistics** (`suunto_app:*`) - hourly heart-rate / steps / energy / recovery curves and daily sleep / readiness / fitness trends, **backfilled retroactively** when your watch syncs late.
 - **A workouts calendar** + a **recent-workouts** list - your whole training history, browsable.

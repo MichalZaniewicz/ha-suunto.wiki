@@ -37,6 +37,14 @@ See **[[Architecture]]** for how these feed the two coordinators.
 | | `extensions[].SummaryExtension.feeling` | 1..5 | The rating you set on the watch. Absent on most workouts. |
 | | `extensions[].SummaryExtension.ascentTime`/`descentTime` | s | /60 → min |
 | | `extensions[].IntensityExtension.zones.heartRate.zoneN.lowerLimit` | bpm | Zone thresholds. **Zone 1 has none** - it is everything below zone 2 - so that zone gets an upper bound only; the top of zone 5 comes from `hrdata.userMaxHR`. |
+| | `extensions[].SummaryExtension.gear.displayName`/`.name`/`.manufacturer` | - | Watch model. Powers the **device's own `model`/`manufacturer` fields** (not a sensor) - see [[Sensors]]. Present on effectively every workout. |
+| | `extensions[].WeatherExtension.temperature` | **Kelvin** | -273.15 → °C. **Outdoor workouts only** (absent indoors). Do NOT confuse with `SummaryExtension.min/avg/maxTemperature`, which stays unused - one workout had min > avg > max, so it's SUSPECT. |
+| | `extensions[].WeatherExtension.humidity` | **already %** | - |
+| | `extensions[].WeatherExtension.windSpeed` | m/s | x3.6 → km/h |
+| | `extensions[].WeatherExtension.windDirection` | degrees | - |
+| | `extensions[].WeatherExtension.weatherIcon` | OpenWeather-style code | e.g. `"03d"` - the 2-digit prefix maps to a condition (day/night suffix ignored); `01` clear, `02` few clouds, `03` scattered clouds, `04` broken clouds, `09` shower rain, `10` rain, `11` thunderstorm, `13` snow, `50` mist. |
+| | `achievements` | list | Route achievements (e.g. "Fastest time on this route") - passed through as-is. Per-item shape was never confirmed live, only the field name and an aggregate count (48 across a ~490-workout history), so the sensor exposes it raw rather than a parsed structure. |
+| | `rankings.totalTimeOnRouteRanking` | int | This workout's rank on its route, if Suunto tracked one. |
 | | `suuntoTags` | - | Suunto's own classification, e.g. `IMPACT_LONG_AEROBIC_BASE`, `COMMUTE`. |
 | | `totalTime` | s | |
 | | `energyConsumption` | **kcal** (per workout) | - |
@@ -45,11 +53,12 @@ See **[[Architecture]]** for how these feed the two coordinators.
 | | `totalTimeSum` | s | |
 | | `totalEnergyConsumptionSum` | kcal | |
 
-> ⚠️ Three traps, all found the hard way:
+> ⚠️ Four traps, all found the hard way:
 >
 > - **HR is represented two ways**: 24/7 and sleep HR are in **Hz** (x60), workout HR is **already bpm**.
 > - **Energy is joules** in the 24/7 activity stream (/4186.8 → kcal) but **kcal** per workout. Reading the stream as calories inflated every figure by 4.19x (fixed in 1.0.14).
 > - **Altitude is decimetres** (`minAltitude`/`maxAltitude`, /10) while ascent and descent are metres. Reading it as metres turned an alpine hike into "26788 m" (fixed in 1.0.14).
+> - **Workout weather is Kelvin** (`WeatherExtension.temperature`, -273.15 → °C), and there's a similarly-named but SUSPECT field (`SummaryExtension.min/avg/maxTemperature`) that is deliberately left unused.
 >
 > Zone times are **centiseconds** (/6000 → min, and they sum to roughly `totalTime`).
 

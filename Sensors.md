@@ -4,6 +4,8 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 
 > **`unknown` values are normal for some sensors** - depending on your watch model and what has synced. E.g. light/REM sleep, SpO₂ or HRV may be absent. See [[Troubleshooting & FAQ]].
 
+> **The device itself shows your real watch model** (e.g. "Suunto 9 Peak Pro") on its own page header, in Settings → Devices & Services → the Suunto entry → the device - not in the sensor list. Read from `SummaryExtension.gear` on your most recent workout; not shown at all until your account has at least one workout. See [[Data & Units]].
+
 ---
 
 ## Sleep  *(Source: History)*
@@ -21,6 +23,7 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 | Sleep HRV | `sensor.suunto_sleep_hrv` | ms | Feeds the HRV baseline. |
 | Sleep start | `sensor.suunto_sleep_time` | timestamp | When the night began. |
 | Wake-up time | `sensor.suunto_wake_time` | timestamp | End of the last sleep fragment (derived - the API has no explicit wake field). |
+| Nap duration | `sensor.suunto_nap_duration` | min | Most recent day's total nap time. Naps (`isNap: true`) are grouped by **plain calendar date** (not the noon-to-noon key nights use) and deliberately excluded from `sleep_duration` and the other night sensors, so a nap never inflates a night's numbers. `nap_count` and `date` attributes show how stale the value is - naps are irregular, so it can be several days old. |
 
 > A night is returned by the API in **multiple fragments** (one per wake). The integration groups them with a **noon-to-noon key** and sums durations / duration-weights the rates, matching what the Suunto app shows. See **[[Data & Units]]**.
 
@@ -75,6 +78,8 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 | Last workout feeling | `sensor.suunto_last_feeling` | - | Your own **1..5** rating. `unknown` unless you actually rated the session on the watch, which is most of the time. |
 | Last workout type | `sensor.suunto_last_workout_tags` | - | How Suunto itself classifies the session (`Commute`, `Impact strength`, `Impact long aerobic base`, ...). The **`tags`** attribute holds the full raw list, which is what automations should match on. |
 | Time in HR zone 1...5 | `sensor.suunto_last_zone1` ... `_zone5` | min | Five sensors. Each carries that zone's bpm range in the **`lower_limit_bpm`** / **`upper_limit_bpm`** attributes (since 1.0.15). Zone 1 is everything below zone 2, so it has an upper bound only; the top of zone 5 is your max heart rate. |
+| Last workout weather | `sensor.suunto_last_workout_weather` | °C | On-site temperature at the workout. **Outdoor workouts only** - `unknown` indoors, since there's no weather to record. Humidity (`humidity_pct`), wind speed (`wind_speed_kmh`), wind direction (`wind_direction_deg`) and a decoded condition (`condition`, e.g. "Scattered clouds") ride in the attributes. |
+| Last workout achievements | `sensor.suunto_last_workout_achievements` | - | State = how many route achievements (e.g. "Fastest time on this route") the workout earned - **0 on most workouts**, since Suunto only awards these on a route you've done before. The raw `achievements` list and the workout's `route_ranking` (if any) are in the attributes. |
 
 ### Per-workout derived  *(Source: History)*
 

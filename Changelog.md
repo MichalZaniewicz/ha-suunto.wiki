@@ -1,5 +1,13 @@
 Notable changes per release. Releases are published on GitHub (HACS reads them); beta pre-releases are tagged `X.Y.ZbN`. This mirrors `CHANGELOG.md` in the repo.
 
+## 1.0.16
+- **Watch model on the device card.** The Suunto device now shows your actual watch (e.g. "Suunto 9 Peak Pro") instead of the generic "Suunto App (unofficial)", read from your most recent workout's recorded gear. Updates itself if it wasn't known yet (a brand-new account) or you switch watches. Not a sensor - see the device note in [[Sensors]].
+- **Last workout weather** sensor - on-site temperature (°C) as the state; humidity, wind speed/direction and a decoded condition (e.g. "Scattered clouds") in the attributes. Outdoor workouts only. See [[Data & Units]].
+- **Last workout achievements** sensor - state is the number of route achievements ("Fastest time on this route", ...) the workout earned (0 on most); the raw list and the workout's route ranking are in the attributes.
+- **Nap duration** sensor. Night sleep (`sleep_duration` and the other `sleep_*` sensors) deliberately excludes naps so a daytime nap never inflates a night's numbers - that filter stays. Naps are now tracked on their own instead of simply being dropped: the sensor shows the most recent day's total nap time (minutes), with `nap_count` and `date` attributes, since naps are irregular and the value can be several days old.
+- **Diagnostics support.** Settings → Devices & Services → the Suunto entry's ⋮ menu → *Download diagnostics* now works, giving a redacted JSON dump of the integration's state (email, session token and GPS start coordinates stripped) - including the raw 24/7 sleep export, to make bug reports about sleep/nap bucketing reproducible without needing the reporter's account.
+- None of the new data costs an extra API call - every field was already in the workout/sleep response the integration already downloads.
+
 ## 1.0.15
 - **Heart-rate zone thresholds.** Every *time in HR zone* sensor now carries that zone's bpm range in its `lower_limit_bpm` / `upper_limit_bpm` attributes. Until now the integration reported how long you spent in zone 3 without ever saying what zone 3 was. Zone 1 gets an upper bound only (Suunto sends no lower limit for it - it is everything below zone 2) and the top of zone 5 is your max heart rate. See [[Sensors]].
 - **Three new sensors:** peak EPOC (`last_epoc`), your own feeling rating (`last_feeling`, only when you set it on the watch) and the workout type as Suunto classifies it (`last_workout_tags`, raw list in the `tags` attribute).
