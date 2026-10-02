@@ -44,6 +44,22 @@ Yes, if the sync lands within the **~5-day backfill window**. Older than that wo
 
 ---
 
+### Daily energy is far below the "calories" in the Suunto app
+
+*Daily energy* is **active** energy only. The app's headline figure is active energy plus your basal metabolic rate accrued so far today - that is the *Daily total energy* sensor (1.0.28+).
+
+### Readiness changed although nothing synced
+
+If last night's sleep has not arrived by noon, Readiness stops using the older night and is scored on recovery balance alone (1.0.28+). Check its `sleep_stale` attribute. It returns to normal once the night syncs.
+
+### A workout without heart rate shows a short recovery time
+
+For a workout recorded without HR, Suunto can report exactly 5 days of recovery. The integration treats that as a cap and uses the watch's own summary value instead; the original is in the `reported_recovery_time_hours` attribute (1.0.28+).
+
+### My gear sensor counts rides on another bike
+
+Gear counts all distance of the sport you chose - it cannot tell two bikes or two pairs of shoes apart.
+
 ### Daily energy dropped by about 4x after updating to 1.0.14
 
 That is the fix, not a regression. The 24/7 stream sends `energyConsumption` in **joules**; the integration previously read it as calories, inflating every figure by 4.19x. It is **active** energy (above resting), so it is meant to sit well below your total daily burn - idle intervals are exactly 0.

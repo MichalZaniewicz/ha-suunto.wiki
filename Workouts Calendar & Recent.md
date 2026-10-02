@@ -26,7 +26,7 @@ entities:
 
 ## Recent workouts (sensor + attribute)
 
-The **`sensor.suunto_workouts_recent`** sensor's **state** is the count, and its **`workouts` attribute** holds the **last 15 sessions** as a list of objects (date, type, distance, duration, HR, TSS). This is meant for a compact list/table card.
+The **`sensor.suunto_workouts_recent`** sensor's **state** is the count, and its **`workouts` attribute** holds the **last 60 sessions** as a list of objects (date, type, distance, duration, HR, TSS). This is meant for a compact list/table card.
 
 ### Markdown table card
 

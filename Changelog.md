@@ -1,5 +1,248 @@
 Notable changes per release. Releases are published on GitHub (HACS reads them); beta pre-releases are tagged `X.Y.ZbN`. This mirrors `CHANGELOG.md` in the repo.
 
+## 1.0.29
+- **Commute sensors.** `commute_month` and `commute_year`: distance on the
+  workouts Suunto tagged as a commute, with rides, days, average duration and
+  the fuel, money and CO2 the car would have cost in attributes. Fuel
+  consumption and price are set under Configure.
+- **Gear tracking.** Add a chain, tyres, shoes or anything else under
+  Configure; each becomes a distance sensor counting one sport's kilometres
+  from then on, with a service interval, `remaining_km` and `service_due`.
+  "Mark as serviced" resets it.
+- **Form forecast sensor.** Form (TSB) tomorrow if you rest today, plus when
+  form would peak, how high, the weekly load that holds fitness steady, and a
+  28-day rest projection for charts.
+- **Daily brief sensor.** One sentence for today in your Home Assistant
+  language, built from sleep, HRV, readiness, form and the training suggestion.
+- **New `suunto_app_woke_up` event** when a new sleep night first arrives,
+  with sleep hours, HRV status and readiness.
+- **Three new blueprints:** Good Morning Routine, After a Long Workout, Gear
+  Service Reminder.
+- **Your Suunto app goals are now exposed.** `daily_steps` and `daily_energy`
+  carry a `goal` attribute (the step and active-calorie targets set in the
+  Suunto app), and the BMR sensor carries `goal_weekly_training_hours` and
+  `goal_sleep_hours`. From the profile already fetched once a day, no extra
+  request. Goal cards can follow the app instead of a number typed into them.
+- The commute sensors also report the `fuel_l_per_100km` and
+  `fuel_price_per_litre` their savings were computed with.
+- The Configure screen is now a menu (intervals and fuel figures, gear).
+  100 sensors now (was 96), plus one per piece of gear. No extra API calls.
+
+## 1.0.28
+- **New `daily_total_energy` and `bmr` sensors.** `daily_energy` has always
+  been ACTIVE energy, which is why it read far below the "calories" figure in
+  the Suunto app. That figure is active energy plus your basal metabolic rate
+  accrued so far today, and it is now its own sensor. BMR comes from the weight,
+  height, age and sex in your Suunto profile with the Mifflin-St Jeor formula
+  (matches the app to within 1 kcal on a real account); the inputs are in the
+  BMR sensor's attributes. The profile is fetched once a day, one extra request.
+  96 sensors now (was 94).
+- **Current heart rate no longer drops to unknown.** The newest 10-min
+  record often carries no heart rate (always during a workout, sometimes at
+  the end of a sync). The sensor now shows the newest reading that has one,
+  if it is at most 60 min behind the newest record, with a new `measured_at`
+  attribute.
+- **Sleep and recovery survive a flaky cycle.** The 24/7 backend occasionally
+  answers with a transient error. Sleep and recovery now hold the last good
+  data through it (workouts already did), instead of every sleep, recovery and
+  readiness sensor going unknown for an hour.
+- **Readiness no longer scores today on an old night.** When last night's
+  sleep is missing (watch not worn, wrong watch clock, not synced by noon),
+  readiness uses recovery balance alone, and the unusual-recovery sensor reads
+  unknown instead of judging an old night. New attributes: `sleep_night` /
+  `sleep_stale` on readiness, `night` / `stale` on sleep duration.
+- **Workouts without heart rate.** Flagged with `has_hr: false` on the TSS,
+  recovery time and recovery-until sensors. For such a workout Suunto can
+  report exactly 5 days of recovery, which looks like a cap rather than a
+  verdict (seen on a 7.5 h hike, which kept `is_recovering` on for 5 days); the
+  watch's own summary value is used instead, and the original is kept in
+  `reported_recovery_time_hours`.
+
+## 1.0.27
+- **New `weekly_steps` sensor.** Rolling 7-day step total, alongside the
+  existing weekly distance/time sensors - read back from the hourly step
+  statistics rather than the workout list, since steps come from the 24/7
+  stream, not workouts.
+- **New `current_streak` sensor.** How many days in a row you've trained
+  right now - resets to 0 the moment a day is skipped. A different question
+  from `training_records`' all-time longest-streak-ever, which only ever
+  improves.
+- **VO2max, estimated VO2max and fitness age are now also imported as daily
+  long-term statistics** (`suunto_app:vo2max`, `:estimated_vo2max`,
+  `:fitness_age`), alongside the existing CTL/ATL/TSB and PTE/EPOC trends -
+  sparse (Suunto only computes these from runs/walks), but chartable over
+  time instead of only visible as the live sensors' held state. No new
+  sensor entity.
+- **Two small attribute additions, both free (already-fetched data):** the
+  last-workout TSS sensor now carries a `tss_met` attribute (Suunto's
+  MET-based TSS, alongside the HR-based one that's already the sensor's
+  state) when Suunto computed one; the workout-type sensor now carries an
+  `is_manually_added` attribute (whether the workout was typed in rather
+  than synced from the watch).
+  94 sensors now (was 92).
+
+## 1.0.26
+- **`cadence_spm` and `stride_length_m` added to the Recent workouts sensor's
+  per-workout attributes** - the same running-dynamics figures already
+  computed for the Cadence/Stride sensors, present only for foot-based
+  activities. Powers a Running Dynamics trend card in the companion
+  [ha-suunto-cards](https://github.com/MichalZaniewicz/ha-suunto-cards)
+  repo; zero extra API calls, no new sensor.
+
+## 1.0.25
+- **Five new "this year" sensors**: `year_distance`, `year_time`, `year_energy`,
+  `year_workouts`, `year_active_days` - the same totals as the existing
+  lifetime sensors, scoped to the current calendar year instead of your whole
+  history. A running "year in review" that resets on January 1st.
+  `year_workouts` also carries the year's single most-common activity in its
+  attributes (name, workout count, and % of this year's workouts). Like
+  `training_records_year`, a year doesn't fit inside the normal 90-day fetch
+  window, so this seeds itself with a one-off deep scan the first time it
+  runs each year - zero extra API calls beyond that.
+- **Five more "this month" sensors**: `month_distance`, `month_time`,
+  `month_energy`, `month_workouts`, `month_active_days` - the same shape as
+  the yearly ones above, scoped to the current calendar month. No seeding
+  needed (a month always fits inside the normal fetch window), so it's
+  always exactly in sync.
+- **New `best_efforts` sensor.** Your fastest continuous effort for 1K, 5K,
+  10K, half marathon and marathon, computed from the same detailed GPS/pace
+  data already fetched for the route and lap sensors - foot-based activities
+  only. State is how many distances have a recorded best so far (0-5); each
+  one's time and the workout it happened in ride in attributes. Unlike every
+  other PR sensor, this is tracked **from this update onward only** - a
+  best effort needs a per-workout detail fetch, so scanning your whole
+  history would cost one extra API call per past running workout instead of
+  the zero every other feature in this integration manages.
+  92 sensors now (was 81).
+
+## 1.0.24
+- **New `training_records_year` sensor.** The same personal-records shape as
+  `training_records` / `training_records_month` - longest streak, fastest
+  pace, biggest climb, longest and farthest single workout, highest
+  single-session TSS - scoped to the current calendar year, a running
+  "training year in review". Resets on January 1st; like the all-time sensor
+  (and unlike the monthly one), it needs its own one-off deep history scan to
+  pick up January's workouts once they've aged out of the normal 90-day fetch
+  window.
+- **`route` attribute on `last_workout_location`.** The last workout's full
+  GPS track with per-point speed, from the same `/data` fetch already used
+  for HR samples and lap splits, downsampled to at most 300 points and
+  exposed as `[[lat, lon, speed_kmh], ...]` for a future custom route card
+  that colors the track by pace. Deliberately excluded from the recorder
+  (only the live state matters here), so it won't bloat your history
+  database. Absent on indoor workouts with no GPS track, same as
+  `latitude`/`longitude`.
+
+## 1.0.23
+- **Fixed a crash that could leave every entity showing "unknown" after
+  updating to 1.0.22.** The device-registry fix in 1.0.22 switched to
+  `async_get_device_by_identifier`, an API that only exists from Home
+  Assistant 2026.8.0 onward. On any older core, calling it raised an
+  `AttributeError` - and since it runs on essentially every startup for any
+  account with gear-tagged workout history, it took the entire daily
+  coordinator down with it (everything except `current_hr`, `daily_steps`
+  and `daily_energy`, which live on the separate fast coordinator).
+  Reported as GitHub #4. Now falls back to the older (deprecated but still
+  functional) `async_get_device` when the newer method isn't available, so
+  the integration works correctly across the whole HA range it always
+  supported.
+
+## 1.0.22
+- **New `training_records_month` sensor.** The same personal-records shape as
+  `training_records` - longest streak, fastest pace, biggest climb, longest
+  and farthest single workout, highest single-session TSS - but scoped to the
+  current calendar month instead of your whole history. Quietly resets on the
+  1st; no deep scan needed since a month always fits inside the normal 90-day
+  fetch window, so it's recomputed fresh every cycle. Zero extra API calls.
+- **Cadence now carries a `cadence_spm` attribute** on foot-based activities
+  (running, walking, trekking, ...). Suunto's own `cadence` is cycles/min for
+  every sport, which reads oddly for a runner expecting steps/min - the fix
+  adds the steps/min equivalent as an attribute rather than changing the
+  sensor's own unit, so nobody's existing history gets rewritten.
+- **Fixed a device-registry deprecation warning**, caught by live testing:
+  `device_registry.async_get_device` is deprecated upstream (removal in HA
+  2027.8.0) in favor of `async_get_device_by_identifier`, which the
+  integration now uses when it detects a watch-model change. No user-visible
+  behavior change - the watch model still syncs to the device card exactly
+  as before.
+
+## 1.0.21
+- **Fix: `recent_workouts` held only your last 15 workouts**, which undercounted
+  anyone training more than ~2-3x/week - the companion cards repo's Activity
+  Calendar card (6 weeks) and Recent Workouts card both looked more empty than
+  they should have, since older workouts had already fallen out of that window.
+  Raised to 60. Zero extra API calls - it was already slicing the same 90-day
+  window the training-load model uses, just too short.
+
+## 1.0.20
+- **New `training_records` sensor.** State is your longest-ever workout
+  streak (consecutive days); attributes carry four more all-time personal
+  records - fastest pace, biggest single-workout climb, longest single
+  workout, farthest single workout, and highest single-session TSS - each
+  with the workout it happened in. Seeded once via a deep history scan (the
+  same technique the VO2max sensor already uses), then held in memory and
+  only ever improved from there, so these are true lifetime bests, not
+  bounded to the normal 90-day fetch window. Built for the upcoming
+  achievement-style cards in the companion [Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards)
+  repo, but useful on its own.
+
+## 1.0.19
+- **New `days_since_last_workout` sensor.** Whole days since your last workout
+  started (0 = today) - a simple rest-day counter, handy as an automation
+  trigger ("remind me after 3 days off"). Computed fresh each cycle from data
+  already fetched - no extra API calls.
+- **New "Unusual Recovery Alert" automation blueprint**, alongside the
+  existing 3 - runs your chosen action the moment `unusual_recovery` turns on.
+- **New `training_suggestion` sensor.** A rest/easy/moderate/hard read on
+  today's effort, derived from your existing Form (TSB) and ACWR - a spiking
+  ACWR (>1.5, the same elevated-injury-risk threshold the ACWR sensor already
+  documents) always suggests rest, regardless of how fresh your form looks.
+  No extra API calls - reuses the training-load numbers already computed.
+- **New `unusual_recovery` binary sensor.** On when your resting heart rate is
+  elevated *and* your HRV is suppressed at the same time, both versus your own
+  sleep-night baseline - either signal alone is noisy, but both moving the
+  wrong way together is a commonly used early signal of illness or
+  overreaching (not a diagnosis). Stays `unknown` until there is enough sleep
+  history for a real baseline, rather than reading as a false "fine".
+- **Automation blueprints.** Three ready-to-import blueprints under
+  `blueprints/automation/suunto_app/`: a new-workout push notification, a
+  low-readiness alert, and a weekly training digest. See the README for the
+  one-click import badges.
+
+## 1.0.18
+- **Time in HR zone 0.** The five zone sensors (1-5) now have a sixth
+  sibling, `last_zone0` - time spent below zone 1, too easy to register in
+  any real zone. Same `lower_limit_bpm`/`upper_limit_bpm` attribute pattern
+  as the others, though most watches don't report a numeric split between
+  zones 0 and 1 specifically, so zone 0 usually has no bpm range of its own
+  even though its duration is always there.
+- **New `last_workout_laps` sensor.** State is how many laps your last
+  workout has; each lap in the `laps` attribute carries its own duration,
+  distance and pace. Reuses the same `workouts/{key}/data` fetch already
+  made for the dense heart-rate statistics - no extra requests.
+- **Peak Training Effect and peak EPOC as daily long-term statistics**
+  (`suunto_app:pte`, `suunto_app:epoc`), alongside the existing CTL/ATL/TSB
+  trend - so a session's training impact gets the same backfilled history
+  view the load metrics already have, instead of only ever showing the last
+  workout's value. On a day with more than one workout, the day's MAX is
+  used (the hardest session of the day).
+
+## 1.0.17
+- **7 more languages.** Every sensor/binary sensor/calendar name and the
+  config/options flow text now has Polish, German, Portuguese, French,
+  Spanish, Italian and Dutch translations, alongside the existing English -
+  Home Assistant picks the right one automatically based on your HA
+  language. Display names only; `entity_id`s are unchanged.
+- **New companion repo: [Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards).**
+  7 purpose-built Lovelace cards (last workout, HR zones, sleep & readiness,
+  recovery, training load, week & lifetime stats, today) instead of wiring
+  this integration's 74 sensors into generic entity/gauge cards by hand.
+  Zero-config for one Suunto account, themes with your HA theme, and comes
+  with the same 8 languages as above. Separate HACS repo (category
+  Dashboard) - install it alongside this integration.
+
+  ![Suunto Cards preview](https://raw.githubusercontent.com/MichalZaniewicz/ha-suunto-cards/master/docs/screenshots/cards-overview-dark.png)
+
 ## 1.0.16
 - **Watch model on the device card.** The Suunto device now shows your actual watch (e.g. "Suunto 9 Peak Pro") instead of the generic "Suunto App (unofficial)", read from your most recent workout's recorded gear. Updates itself if it wasn't known yet (a brand-new account) or you switch watches. Not a sensor - see the device note in [[Sensors]].
 - **Last workout weather** sensor - on-site temperature (°C) as the state; humidity, wind speed/direction and a decoded condition (e.g. "Scattered clouds") in the attributes. Outdoor workouts only. See [[Data & Units]].

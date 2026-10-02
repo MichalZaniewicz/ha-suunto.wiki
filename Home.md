@@ -1,6 +1,6 @@
 > **Suunto → Home Assistant** - bring your Suunto watch data (sleep, recovery, 24/7 activity, workouts, training load) into Home Assistant via the Suunto app's **Sports Tracker** backend. Email + password only. No Docker, no partner keys.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/MichalZaniewicz/ha-suunto) ![version](https://img.shields.io/badge/version-1.0.16-blue.svg)
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/MichalZaniewicz/ha-suunto) ![version](https://img.shields.io/badge/version-1.0.29-blue.svg)
 
 ```
 Suunto watch ──▶ Suunto app / Sports Tracker ──▶ Home Assistant
@@ -14,11 +14,14 @@ Suunto watch ──▶ Suunto app / Sports Tracker ──▶ Home Assistant
 
 One **Suunto** device exposing:
 
-- **74 live sensors + 2 binary sensors** - sleep, recovery, daily activity, last workout (including on-site weather and route achievements), lifetime totals, weekly volume, counts, and locally-computed training-load + recovery metrics.
+- **100 live sensors + 3 binary sensors** - sleep, recovery, daily activity (including total energy and BMR), last workout (weather, route achievements, lap splits, HR zones), this-month and this-year totals, personal records and best efforts, lifetime totals, weekly volume, commute savings, and locally-computed training-load + recovery metrics (form forecast, training suggestion, readiness, a one-sentence daily brief).
+- **Gear tracking** - add a chain, tyres or shoes under Configure and each becomes its own distance sensor with a service interval. See [[Configuration]].
 - **Your actual watch model** on the device card itself (e.g. "Suunto 9 Peak Pro"), read from your most recent workout instead of a generic label.
-- **A `suunto_app_new_workout` event** on the Home Assistant bus, so automations can react to a finished workout without watching a sensor. See [[Automations & Templates]].
-- **14 long-term statistics** (`suunto_app:*`) - hourly heart-rate / steps / energy / recovery curves and daily sleep / readiness / fitness trends, **backfilled retroactively** when your watch syncs late.
+- **Two events** on the Home Assistant bus - `suunto_app_new_workout` and `suunto_app_woke_up` - plus **seven ready-to-import automation blueprints**. See [[Automations & Templates]].
+- **19 long-term statistics** (`suunto_app:*`) - hourly heart-rate / steps / energy / recovery curves and daily sleep / readiness / fitness trends, **backfilled retroactively** when your watch syncs late.
 - **A workouts calendar** + a **recent-workouts** list - your whole training history, browsable.
+- **61 ready-made Lovelace cards** in the companion repo [Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards) - zero-config for one Suunto account.
+- **Entity names in 8 languages** (English, Polish, German, Portuguese, French, Spanish, Italian, Dutch).
 
 See the full breakdown in **[[Sensors]]**, **[[Derived Metrics]]**, **[[Long-term Statistics]]** and **[[Workouts Calendar & Recent]]**.
 
@@ -27,8 +30,8 @@ See the full breakdown in **[[Sensors]]**, **[[Derived Metrics]]**, **[[Long-ter
 ## Quick start
 
 1. **[[Installation]]** - add the repo to HACS and restart.
-2. **[[Configuration]]** - add the integration, log in with your Suunto email + password, tune the two poll intervals.
-3. **[[Dashboard Examples]]** - drop in ready-made Lovelace cards.
+2. **[[Configuration]]** - add the integration, log in with your Suunto email + password, tune the poll intervals, fuel figures and gear.
+3. **[Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards)** for a ready-made dashboard, or **[[Dashboard Examples]]** for copy-paste YAML with built-in cards.
 
 ---
 
@@ -37,16 +40,16 @@ See the full breakdown in **[[Sensors]]**, **[[Derived Metrics]]**, **[[Long-ter
 | Page | What's inside |
 |------|---------------|
 | **[[Installation]]** | HACS (custom repo) + manual install, requirements |
-| **[[Configuration]]** | Login, options (poll intervals), reauth, credential model |
+| **[[Configuration]]** | Login, options (poll intervals, fuel figures, gear), reauth, credential model |
 | **[[Sensors]]** | Every sensor: name, unit, source, meaning |
-| **[[Derived Metrics]]** | CTL / ATL / TSB, ACWR, HRV/RHR baselines, Readiness - with formulas |
+| **[[Derived Metrics]]** | CTL / ATL / TSB, ACWR, form forecast, training suggestion, HRV/RHR baselines, Readiness, BMR, commute savings - with formulas |
 | **[[Long-term Statistics]]** | The `suunto_app:*` hourly/daily stats + how to chart them |
 | **[[Workouts Calendar & Recent]]** | Calendar entity + recent-workouts list card |
 | **[[Activity Types]]** | `activityId → name` mapping + caveats |
 | **[[Data & Units]]** | Backend fields, units and the gotchas (Hz, calories, centiseconds) |
 | **[[Architecture]]** | Backends, the two coordinators, auth pipeline, data flow |
 | **[[Dashboard Examples]]** | Copy-paste Lovelace YAML (gauges, charts, calendar, tables) |
-| **[[Automations & Templates]]** | Example automations + template snippets |
+| **[[Automations & Templates]]** | The two events, seven blueprints, example automations + template snippets |
 | **[[Troubleshooting & FAQ]]** | Common issues and answers |
 | **[[Privacy & Disclaimer]]** | ToS, data handling, security model |
 | **[[Development & Releasing]]** | Repo layout, validation, release / beta workflow |

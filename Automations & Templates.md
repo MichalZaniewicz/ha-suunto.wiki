@@ -51,6 +51,42 @@ conditions:
 
 ---
 
+## React to waking up (the `suunto_app_woke_up` event)
+
+Fired once when a new sleep night first reaches the integration, i.e. after your morning watch sync plus up to one poll - not at the moment you wake. The first poll after a restart only takes stock, and an out-of-date night is never announced.
+
+Event data: `night`, `wake_time`, `sleep_hours`, `sleep_quality_pct`, `hrv_ms`, `hrv_status`, `resting_hr_bpm`, `readiness`.
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: suunto_app_woke_up
+actions:
+  - action: notify.persistent_notification
+    data:
+      message: >-
+        Slept {{ trigger.event.data.sleep_hours }} h,
+        readiness {{ trigger.event.data.readiness }}
+```
+
+---
+
+## Blueprints
+
+Seven ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons are in the [README](https://github.com/MichalZaniewicz/ha-suunto#automation-blueprints).
+
+| Blueprint | What it does |
+|-----------|--------------|
+| New Workout Notification | Runs your action with a one-line workout summary on `suunto_app_new_workout`. |
+| Low Readiness Alert | Runs your action once when Readiness drops below your threshold. |
+| Unusual Recovery Alert | Runs your action when the *Unusual recovery* binary sensor turns on. |
+| Weekly Training Digest | Runs your action with a weekly summary on the day(s)/time you pick. |
+| Good Morning Routine | On `suunto_app_woke_up`: one action after a good night, another after a rough one (readiness threshold you set). |
+| After a Long Workout | Runs your action when a new workout at least as long as your threshold syncs in. |
+| Gear Service Reminder | Runs your action once when a tracked piece of gear reaches its service interval. |
+
+---
+
 ## Notify when readiness is low
 
 ```yaml
@@ -147,7 +183,7 @@ template:
 
 ## Reading the recent-workouts attribute
 
-`sensor.suunto_workouts_recent` carries the last 15 sessions in its `workouts` attribute. Iterate it in templates (also used by the table card in [[Workouts Calendar & Recent]]):
+`sensor.suunto_workouts_recent` carries the last 60 sessions in its `workouts` attribute. Iterate it in templates (also used by the table card in [[Workouts Calendar & Recent]]):
 
 ```jinja
 {% for w in state_attr('sensor.suunto_workouts_recent', 'workouts') %}

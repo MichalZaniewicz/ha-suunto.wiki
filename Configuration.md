@@ -19,9 +19,13 @@ The integration logs in **once**, exchanges your password for a **session token*
 
 ---
 
-## Options - poll intervals
+## Options
 
-Press **Configure** on the integration to set two independent refresh cadences. They are split deliberately: live values should be fresh, but re-fetching ~90 days of history every few minutes would be wasteful (and hard on an unofficial API).
+Press **Configure** on the integration. Since 1.0.29 it opens a small menu: **Intervals and fuel figures**, **Add gear to track**, and (once you have gear) **Mark gear as serviced** and **Remove gear**.
+
+### Poll intervals
+
+Under *Intervals and fuel figures* you set two independent refresh cadences. They are split deliberately: live values should be fresh, but re-fetching ~90 days of history every few minutes would be wasteful (and hard on an unofficial API).
 
 | Option | Default | Min | Max | Feeds |
 |--------|---------|-----|-----|-------|
@@ -29,6 +33,24 @@ Press **Configure** on the integration to set two independent refresh cadences. 
 | **History interval** | 60 min | 15 | 1440 | Sleep, recovery, workouts, training load, baselines, **and** the hourly long-term statistics (the *daily* coordinator). |
 
 > Keep the **History interval** modest. Hourly is plenty - the statistics backfill means a late watch sync is still captured retroactively, so a faster poll buys you almost nothing while hammering a private API. See **[[Architecture]]** for why there are two coordinators.
+
+### Fuel figures (commute savings)
+
+The same screen holds two numbers used only for the commute sensors' savings:
+
+| Option | Default | Used for |
+|--------|---------|----------|
+| **Car fuel consumption** | 7 l/100 km | The fuel your car would have burned on the commuted distance. |
+| **Fuel price per litre** | 6.5 | The money saved, in your own currency. |
+
+### Gear tracking
+
+**Add gear to track** asks for a name, the sport it wears with (e.g. Cycling for a chain), the distance it already has, and a service interval (0 for none). Each piece of gear becomes its own distance sensor that counts every kilometre of that sport from then on - no history scan, it uses the per-sport lifetime totals already fetched.
+
+- **Mark gear as serviced** resets it to 0 km.
+- **Remove gear** deletes it and its sensor.
+- It counts **all** distance of the chosen sport, so it cannot tell two bikes apart.
+- The *Gear Service Reminder* blueprint notifies you when the interval is reached - see [[Automations & Templates]].
 
 ---
 

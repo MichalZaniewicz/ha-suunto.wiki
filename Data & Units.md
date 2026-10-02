@@ -114,3 +114,26 @@ This feeds the **Lifetime by activity** sensor: state = number of sports, per-sp
 ## Workout stop / recovery fields
 
 Each workout carries `stopTime` (epoch ms) and `recoveryTime` (seconds). The **Recovered-at** sensor is derived as `stopTime + recoveryTime` - the moment Suunto's recovery countdown finishes.
+
+## Profile (`user/settings`)
+
+Fetched once a day for BMR and goals. Units worth knowing:
+
+| Field | Unit |
+|-------|------|
+| `weight` | **grams** (80000 = 80 kg) |
+| `height` | cm |
+| `birthdate` | epoch ms |
+| `gender` | `MALE` / `FEMALE` |
+| `goals.dailySteps` | steps |
+| `goals.dailyCalorieConsumption` | **active** kcal (same quantity as *Daily energy*) |
+| `goals.weeklyTrainingDuration` | seconds |
+| `goals.dailySleepGoal.duration` | seconds |
+
+## Workout `totalTime` excludes pauses
+
+`totalTime` is recorded time without pauses, not `stopTime - startTime`. A ride with a forgotten stop can span hours between start and stop while `totalTime` stays at the minutes actually ridden - all duration sensors use `totalTime`.
+
+## Commutes
+
+A commute is any workout whose `suuntoTags` contains `COMMUTE` - Suunto's own classification, not a guess from the route or time of day.

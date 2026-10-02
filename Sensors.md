@@ -25,6 +25,8 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 | Wake-up time | `sensor.suunto_wake_time` | timestamp | End of the last sleep fragment (derived - the API has no explicit wake field). |
 | Nap duration | `sensor.suunto_nap_duration` | min | Most recent day's total nap time. Naps (`isNap: true`) are grouped by **plain calendar date** (not the noon-to-noon key nights use) and deliberately excluded from `sleep_duration` and the other night sensors, so a nap never inflates a night's numbers. `nap_count` and `date` attributes show how stale the value is - naps are irregular, so it can be several days old. |
 
+> **Stale nights (1.0.28+).** *Sleep duration* carries `night` (the date the night began) and `stale` attributes. If last night's sleep has not arrived by noon (watch not worn, wrong watch clock, not synced), the sleep sensors keep showing the newest night they have with `stale: true`, and Readiness stops using it - see [[Derived Metrics]].
+
 > A night is returned by the API in **multiple fragments** (one per wake). The integration groups them with a **noon-to-noon key** and sums durations / duration-weights the rates, matching what the Suunto app shows. See **[[Data & Units]]**.
 
 ---
@@ -42,9 +44,11 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 
 | Sensor | Entity (example) | Unit | Notes |
 |--------|------------------|------|-------|
-| Current heart rate | `sensor.suunto_current_hr` | bpm | Latest 24/7 sample (steps to the newest synced value). |
-| Daily steps | `sensor.suunto_daily_steps` | steps | Today's sum; `total_increasing`. |
-| Daily energy | `sensor.suunto_daily_energy` | kcal | Today's sum; `total_increasing`. |
+| Current heart rate | `sensor.suunto_current_hr` | bpm | The newest 24/7 reading that has a heart rate (the newest record often has none, e.g. during a workout), at most 60 min behind the newest record. `measured_at` attribute shows when it was taken. |
+| Daily steps | `sensor.suunto_daily_steps` | steps | Today's sum; `total_increasing`. `goal` attribute = the daily step goal set in the Suunto app. |
+| Daily energy | `sensor.suunto_daily_energy` | kcal | Today's **active** energy; `total_increasing`. `goal` attribute = the active-calorie goal set in the Suunto app. |
+| Daily total energy | `sensor.suunto_daily_total_energy` | kcal | Active energy + BMR accrued so far today - the "calories" figure the Suunto app shows. `total_increasing`. |
+| Basal metabolic rate | `sensor.suunto_bmr` | kcal/d | From the weight, height, age and sex in your Suunto profile (Mifflin-St Jeor). Attributes: the inputs, plus `goal_weekly_training_hours` and `goal_sleep_hours` from the app. Profile is fetched once a day. |
 
 > The live `current_hr` sensor only records the latest value at poll time - it **cannot** backfill an intraday curve. For a gap-free HR curve with workout peaks, use the **`suunto_app:hr`** statistic (see [[Long-term Statistics]]).
 
@@ -56,6 +60,7 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 |--------|------------------|------|-------|
 | Last activity | `sensor.suunto_last_activity` | - | Activity name (see [[Activity Types]]). |
 | Last workout start | `sensor.suunto_last_workout_start` | timestamp | |
+| Days since last workout | `sensor.suunto_days_since_last_workout` | d | Whole local days since the last workout started (0 = today). A rest-day counter, handy as an automation trigger. |
 | Last workout location | `sensor.suunto_last_workout_location` | - | State = `"lat, lon"`; the `latitude`/`longitude` attributes plot it on a Map card. `unknown` for indoor workouts with no GPS. See [[Dashboard Examples]]. |
 | Last workout distance | `sensor.suunto_last_distance` | m | |
 | Last workout duration | `sensor.suunto_last_duration` | min | |
@@ -78,8 +83,12 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 | Last workout feeling | `sensor.suunto_last_feeling` | - | Your own **1..5** rating. `unknown` unless you actually rated the session on the watch, which is most of the time. |
 | Last workout type | `sensor.suunto_last_workout_tags` | - | How Suunto itself classifies the session (`Commute`, `Impact strength`, `Impact long aerobic base`, ...). The **`tags`** attribute holds the full raw list, which is what automations should match on. |
 | Time in HR zone 1...5 | `sensor.suunto_last_zone1` ... `_zone5` | min | Five sensors. Each carries that zone's bpm range in the **`lower_limit_bpm`** / **`upper_limit_bpm`** attributes (since 1.0.15). Zone 1 is everything below zone 2, so it has an upper bound only; the top of zone 5 is your max heart rate. |
+| Time below HR zone 1 | `sensor.suunto_last_zone0` | min | Time too easy to register in any zone. Usually has no bpm range of its own (Suunto rarely sends a zone 0/1 split). |
+| Last workout laps | `sensor.suunto_last_workout_laps` | laps | State = lap count (0 on most workouts); each lap's duration, distance and pace ride in the `laps` attribute. |
 | Last workout weather | `sensor.suunto_last_workout_weather` | °C | On-site temperature at the workout. **Outdoor workouts only** - `unknown` indoors, since there's no weather to record. Humidity (`humidity_pct`), wind speed (`wind_speed_kmh`), wind direction (`wind_direction_deg`) and a decoded condition (`condition`, e.g. "Scattered clouds") ride in the attributes. |
 | Last workout achievements | `sensor.suunto_last_workout_achievements` | - | State = how many route achievements (e.g. "Fastest time on this route") the workout earned - **0 on most workouts**, since Suunto only awards these on a route you've done before. The raw `achievements` list and the workout's `route_ranking` (if any) are in the attributes. |
+
+> **More attributes on the last-workout sensors:** *TSS* carries `tss_met` (Suunto's MET-based figure) and `has_hr`; *Workout recovery time* and *Recovered at* carry `has_hr` and, when Suunto capped recovery at exactly 5 days on a workout without heart rate, `reported_recovery_time_hours` (the watch's own summary value is used instead). *Cadence* carries `cadence_spm` on foot-based activities; *Last workout type* carries `is_manually_added`; *Last workout location* carries a downsampled `route` with per-point speed.
 
 ### Per-workout derived  *(Source: History)*
 
@@ -117,15 +126,68 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 
 ---
 
+## This month & this year  *(Source: History)*
+
+Ten sensors: the same five totals for the current calendar month and the current calendar year. They reset on the 1st / on January 1st.
+
+| Sensor | Entity (example) | Unit | Notes |
+|--------|------------------|------|-------|
+| Distance this month / year | `sensor.suunto_month_distance` / `_year_distance` | km | |
+| Training time this month / year | `sensor.suunto_month_time` / `_year_time` | h | |
+| Energy this month / year | `sensor.suunto_month_energy` / `_year_energy` | kcal | |
+| Workouts this month / year | `sensor.suunto_month_workouts` / `_year_workouts` | workouts | Attributes: the most common activity and its share. |
+| Active days this month / year | `sensor.suunto_month_active_days` / `_year_active_days` | d | |
+
+---
+
+## Records, streak & best efforts  *(Source: History)*
+
+| Sensor | Entity (example) | Unit | Notes |
+|--------|------------------|------|-------|
+| Training records | `sensor.suunto_training_records` | d | State = longest-ever streak of consecutive training days. Attributes: all-time fastest pace, biggest climb, longest, farthest and highest-TSS single workout, each with the workout it happened in. Seeded once from your whole history. |
+| Training records (this month) | `sensor.suunto_training_records_month` | d | Same five records, scoped to the current month. |
+| Training records (this year) | `sensor.suunto_training_records_year` | d | Same five records, scoped to the current year. |
+| Current streak | `sensor.suunto_current_streak` | d | Days in a row you have trained right now; back to 0 the moment a day is skipped. |
+| Best efforts | `sensor.suunto_best_efforts` | - | State = how many standard distances (1K, 5K, 10K, half, marathon) have a recorded best; times ride in attributes. Foot-based activities only, tracked from when you install 1.0.25+, not retroactively. |
+
+---
+
+## Commutes  *(Source: History)*
+
+| Sensor | Entity (example) | Unit | Notes |
+|--------|------------------|------|-------|
+| Commute distance this month | `sensor.suunto_commute_month` | km | Distance on workouts Suunto tagged as a commute. |
+| Commute distance this year | `sensor.suunto_commute_year` | km | Same, for the calendar year. |
+
+Attributes on both: `rides`, `days`, `avg_duration_min`, `fuel_saved_l`, `money_saved`, `co2_saved_kg`, and the `fuel_l_per_100km` / `fuel_price_per_litre` they were computed with (set under Configure). Formula in [[Derived Metrics]].
+
+---
+
+## Gear  *(Source: History)*
+
+One distance sensor per piece of gear you add under **Configure -> Add gear to track** (see [[Configuration]]). These are on top of the 100 sensors; the name is the one you typed.
+
+| Attribute | Meaning |
+|-----------|---------|
+| *(state)* | km on this gear: what it already had plus every km of the chosen sport since you added it. |
+| `activity` | The sport it counts. |
+| `interval_km` / `remaining_km` | The service interval and what is left of it. |
+| `service_due` | `true` once the interval is reached. |
+
+> It counts **all** distance of the chosen sport, so it suits one bike or one pair of shoes per sport.
+
+---
+
 ## Weekly volume & counts  *(Source: History)*
 
 | Sensor | Entity (example) | Unit | Notes |
 |--------|------------------|------|-------|
 | Distance (7 days) | `sensor.suunto_weekly_distance` | km | Rolling 7-day workout distance. |
 | Training time (7 days) | `sensor.suunto_weekly_time` | h | Rolling 7-day workout time. |
+| Steps (7 days) | `sensor.suunto_weekly_steps` | steps | Rolling 7-day step total, read back from the hourly step statistics. |
 | Workouts (7 days) | `sensor.suunto_workouts_7d` | workouts | |
 | Workouts (30 days) | `sensor.suunto_workouts_30d` | workouts | Explicitly filtered to 30 days. |
-| Recent workouts | `sensor.suunto_workouts_recent` | workouts | State = count; the **last 15 sessions ride in the `workouts` attribute** for a table card. See [[Workouts Calendar & Recent]]. |
+| Recent workouts | `sensor.suunto_workouts_recent` | workouts | State = count; the **last 60 sessions ride in the `workouts` attribute** for a table card. See [[Workouts Calendar & Recent]]. |
 
 ---
 
@@ -137,6 +199,8 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 | Fatigue (ATL) | `sensor.suunto_fatigue_atl` | Acute Training Load (7-day EWMA of TSS). |
 | Form (TSB) | `sensor.suunto_form_tsb` | CTL - ATL. Positive = fresh, negative = fatigued. |
 | Acute:chronic load ratio (ACWR) | `sensor.suunto_acwr` | Safe zone ~0.8-1.3. |
+| Training suggestion | `sensor.suunto_training_suggestion` | `rest` / `easy` / `moderate` / `hard` for today, from TSB and ACWR. A heuristic. |
+| Form forecast | `sensor.suunto_form_forecast` | Form (TSB) tomorrow if you rest today. Attributes: `peak_tsb`, `peak_date`, `days_to_peak`, `maintenance_tss_week`, and a 28-day `series`. |
 
 Full formulas in **[[Derived Metrics]]**.
 
@@ -146,7 +210,8 @@ Full formulas in **[[Derived Metrics]]**.
 
 | Sensor | Entity (example) | Unit | Notes |
 |--------|------------------|------|-------|
-| Readiness | `sensor.suunto_readiness` | % (0-100) | Heuristic blend of sleep, HRV, resting HR, recovery balance. **Not** an official Suunto metric. |
+| Readiness | `sensor.suunto_readiness` | % (0-100) | Heuristic blend of sleep, HRV, resting HR, recovery balance. **Not** an official Suunto metric. Attributes `sleep_night` / `sleep_stale` show which night it used. |
+| Daily brief | `sensor.suunto_daily_brief` | - | One sentence for today in your Home Assistant language, built from sleep, HRV, readiness, form and the training suggestion. |
 | HRV baseline | `sensor.suunto_hrv_baseline` | ms | Mean over the sleep-night HRV series. |
 | HRV status | `sensor.suunto_hrv_status` | enum | `low` / `balanced` / `high` vs +/-1 SD. |
 | Resting heart rate | `sensor.suunto_resting_hr` | bpm | |
@@ -156,14 +221,15 @@ Full formulas in **[[Derived Metrics]]**.
 
 ## Binary sensors  *(Source: History)*
 
-Two yes/no states, on the same device. They are **not** part of the sensor count.
+Three yes/no states, on the same device. They are **not** part of the sensor count.
 
 | Binary sensor | Entity (example) | Notes |
 |---------------|------------------|-------|
 | Recovering | `binary_sensor.suunto_is_recovering` | `on` while Suunto's recovery countdown from the last workout is still running (the same deadline as *Recovered at*). |
 | Workout today | `binary_sensor.suunto_workout_today` | `on` when the newest workout started today, local time. |
+| Unusual recovery | `binary_sensor.suunto_unusual_recovery` | `on` when resting HR is elevated **and** HRV is suppressed versus your own baseline at the same time. `unknown` until there is enough sleep history, and when last night's sleep is missing. A heuristic, not a diagnosis. |
 
-> Both flip on their **own clock**, not on the poll: each one schedules a state
+> *Recovering* and *Workout today* flip on their **own clock**, not on the poll: each one schedules a state
 > write for the moment its answer changes, so *Recovering* goes `off` the minute
 > the countdown ends and *Workout today* goes `off` at midnight, instead of
 > waiting up to an hour for the next history update.

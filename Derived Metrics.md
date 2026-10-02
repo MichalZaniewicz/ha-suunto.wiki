@@ -65,6 +65,62 @@ The final score is the **weighted average of whichever components are available*
 
 > For nights older than the recovery look-back window, the recovery-balance component is missing and the remaining weights renormalise - so a backfilled Readiness trend (in [[Long-term Statistics]]) for old nights is built from sleep + HRV + RHR only.
 
+> **Stale nights (1.0.28+).** A night counts as "last night" until noon of the day after it ended. If the next night has not arrived by then, Readiness drops the sleep, HRV and resting-HR components and is scored on recovery balance alone, and *Unusual recovery* reads `unknown`. The `sleep_stale` attribute says when this is happening.
+
+---
+
+## Training suggestion - a heuristic
+
+`rest` / `easy` / `moderate` / `hard` for today, from form and load only:
+
+| Condition | Suggestion |
+|-----------|------------|
+| ACWR > 1.5 | `rest` (regardless of form) |
+| TSB < -25 | `rest` |
+| TSB < -10 | `easy` |
+| TSB <= 5 | `moderate` |
+| otherwise | `hard` |
+
+It deliberately does **not** look at Readiness - the two can disagree (fresh legs after a short night).
+
+---
+
+## Form forecast
+
+Projects the same CTL/ATL model forward 28 days under **zero load**: each rest day decays fitness slowly (42-day constant) and fatigue fast (7-day constant), so form rises, peaks and then sinks as fitness erodes. The sensor state is tomorrow's TSB; attributes give the peak (`peak_tsb`, `peak_date`, `days_to_peak`) and `maintenance_tss_week = CTL x 7`, the weekly load that holds fitness where it is. A what-if, not a prediction.
+
+---
+
+## Unusual recovery - a heuristic
+
+`on` only when resting HR is above baseline + 1 SD **and** HRV is below baseline - 1 SD on the same night. Either alone is noisy; both together is a commonly used early signal of illness or overreaching. Not a diagnosis.
+
+---
+
+## BMR and total energy
+
+`BMR = 10 x weight(kg) + 6.25 x height(cm) - 5 x age + 5` (men) or `- 161` (women) - Mifflin-St Jeor, from your Suunto profile; it matches the Suunto app to within 1 kcal on a real account.
+
+`Daily total energy = active energy + BMR x (fraction of today elapsed)` - the way the Suunto app counts its "calories" figure.
+
+---
+
+## Commute savings
+
+For the commuted distance (workouts Suunto tagged `COMMUTE`):
+
+- `fuel = distance x consumption / 100`
+- `money = fuel x price per litre`
+- `CO2 = fuel x 2.31 kg` (tailpipe, petrol)
+
+Consumption and price come from the integration options. Only fuel is counted, so the real saving is higher.
+
+---
+
+## Daily brief
+
+One sentence built from the sensors above (sleep, HRV status, readiness, form, training suggestion) in your Home Assistant language. It adds no judgement of its own, so it never disagrees with them.
+
 ---
 
 ## Where they surface

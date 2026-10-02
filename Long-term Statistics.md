@@ -36,6 +36,11 @@ Beyond the live sensors, the integration imports **long-term statistics** under 
 | `suunto_app:fitness_ctl` | - | training-load model |
 | `suunto_app:fatigue_atl` | - | training-load model |
 | `suunto_app:form_tsb` | - | training-load model |
+| `suunto_app:pte` | - (1-5) | Peak Training Effect; a day with several workouts uses the hardest one |
+| `suunto_app:epoc` | ml/kg | peak EPOC, same rule |
+| `suunto_app:vo2max` | ml/kg/min | sparse - Suunto only measures it on runs and walks |
+| `suunto_app:estimated_vo2max` | ml/kg/min | same |
+| `suunto_app:fitness_age` | years | same |
 
 The daily metrics come from data already fetched (60-day sleep series, 90-day workouts), so a **late-synced night or day fills in retroactively** too. The CTL/ATL/TSB trend emits the recent ~60 days (stable past the seeded ramp).
 

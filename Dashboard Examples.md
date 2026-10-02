@@ -1,5 +1,7 @@
 Copy-paste Lovelace cards. **Adjust the `sensor.suunto_...` prefix to match your device name** (see [[Sensors]] for how entity IDs are built). All cards are built-in to Home Assistant unless noted.
 
+> **Want a ready-made dashboard instead?** The companion repo **[Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards)** has 61 purpose-built Lovelace cards (last workout, HR zones, sleep, recovery, training load, commutes, gear, form forecast, daily brief and more) that auto-detect your Suunto device with zero YAML. The examples below use only built-in cards.
+
 A full example dashboard ships in the repo's README screenshot - these are the building blocks.
 
 ---
