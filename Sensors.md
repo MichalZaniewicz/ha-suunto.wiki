@@ -236,6 +236,20 @@ Three yes/no states, on the same device. They are **not** part of the sensor cou
 
 ---
 
+## AI insight  *(optional, since 1.0.30)*
+
+Only there while the AI daily insight is turned on. **Not** part of the sensor count.
+
+| Entity | Notes |
+|--------|-------|
+| AI insight (sensor) | State is the AI's headline for today. Attributes: `status` (`good`/`ok`/`caution`/`rest`), `sections` (sleep, recovery, training, activity, each with `status` and `text`), `advice`, `warning`, `generated_at`, `paused` and more. |
+| Generate AI insight (button) | Runs the analysis now. |
+| Automatic AI insight (switch) | Off pauses the automatic daily runs, so nothing is spent. |
+
+Setup and behaviour: [[AI Insight]].
+
+---
+
 ## Not a sensor: the workouts calendar
 
 There is also a **`calendar`** entity (every past workout as an event). It is on the same device but is not in the sensor count. See **[[Workouts Calendar & Recent]]**.

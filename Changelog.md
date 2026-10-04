@@ -1,5 +1,38 @@
 Notable changes per release. Releases are published on GitHub (HACS reads them); beta pre-releases are tagged `X.Y.ZbN`. This mirrors `CHANGELOG.md` in the repo.
 
+## 1.0.30
+- **AI daily insight (optional).** Once a day an AI model of your choice reads
+  your sleep, recovery and training data and writes a review: a headline, an
+  overall status for the day (`good` / `ok` / `caution` / `rest`), four
+  sections (sleep, health and recovery, training, daily activity) of two
+  paragraphs each with their own status, advice, and a warning only when
+  something needs attention. It uses Home Assistant's AI Task (2025.8+), so no
+  API key is stored here: set up Gemini, OpenAI, Anthropic, Ollama or any other
+  AI Task provider, then pick it under Configure -> AI daily insight, with your
+  own notes for the model and a fallback hour.
+- It runs after the morning watch sync brings in last night's sleep, or at the
+  fallback hour if no night arrived, and once more if the night shows up
+  later; a failed run is retried at most 3 times a day. The result is stored,
+  so a restart never pays for the same analysis twice. The answer is in your
+  Home Assistant language, with the number format of that language.
+- The activity section judges yesterday's complete day (today's figures go in
+  only as "so far"), and the AI is told how much of each day's active calories
+  came from workouts. Yesterday's totals come from the 24/7 data already
+  fetched. Only already-computed metrics are sent (about 1-3k tokens); no
+  extra Suunto requests.
+- **New entities** (only while the AI insight is turned on): the *AI insight*
+  sensor (headline as state; `status`, `sections`, `advice`, `warning`,
+  `generated_at`, `paused` and more as attributes, long text kept out of the
+  recorder), a *Generate AI insight* button, and an **Automatic AI insight
+  switch** that pauses every automatic run so nothing is spent.
+- **New `suunto_app_ai_insight` event** after every successful run, with the
+  whole review plus section and status names in your Home Assistant language.
+- **New AI Insight Report blueprint** that sends the review the moment it is
+  generated: short (headline, section statuses, warning, advice) or full, for
+  the sections and day statuses you pick.
+- [Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards) 0.20.0
+  adds an AI Insight card with one tab per section.
+
 ## 1.0.29
 - **Commute sensors.** `commute_month` and `commute_year`: distance on the
   workouts Suunto tagged as a commute, with rides, days, average duration and

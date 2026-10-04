@@ -71,9 +71,15 @@ actions:
 
 ---
 
+## React to a new AI insight (the `suunto_app_ai_insight` event)
+
+Fired after every successful AI daily insight run (see [[AI Insight]]). The event carries `headline`, `status`, `sections`, `advice`, `warning`, `manual` (true when it came from the button) and `labels` (section and status names in your Home Assistant language). The *AI Insight Report* blueprint below builds a ready notification from it; use `{{ title }}` and `{{ message }}` in its action.
+
+---
+
 ## Blueprints
 
-Seven ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons are in the [README](https://github.com/MichalZaniewicz/ha-suunto#automation-blueprints).
+Eight ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons are in the [README](https://github.com/MichalZaniewicz/ha-suunto#automation-blueprints).
 
 | Blueprint | What it does |
 |-----------|--------------|
@@ -84,6 +90,7 @@ Seven ready-to-import blueprints ship in the repo under `blueprints/automation/s
 | Good Morning Routine | On `suunto_app_woke_up`: one action after a good night, another after a rough one (readiness threshold you set). |
 | After a Long Workout | Runs your action when a new workout at least as long as your threshold syncs in. |
 | Gear Service Reminder | Runs your action once when a tracked piece of gear reaches its service interval. |
+| AI Insight Report | On `suunto_app_ai_insight`: sends the daily AI review, short or full, for the sections and day statuses you pick. |
 
 ---
 

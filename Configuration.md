@@ -21,7 +21,7 @@ The integration logs in **once**, exchanges your password for a **session token*
 
 ## Options
 
-Press **Configure** on the integration. Since 1.0.29 it opens a small menu: **Intervals and fuel figures**, **Add gear to track**, and (once you have gear) **Mark gear as serviced** and **Remove gear**.
+Press **Configure** on the integration. Since 1.0.29 it opens a small menu: **Intervals and fuel figures**, **AI daily insight** (since 1.0.30, see [[AI Insight]]), **Add gear to track**, and (once you have gear) **Mark gear as serviced** and **Remove gear**.
 
 ### Poll intervals
 

@@ -4,6 +4,7 @@
 - [[Home]]
 - [[Installation]]
 - [[Configuration]]
+- [[AI Insight]]
 
 **Reference**
 - [[Sensors]]
