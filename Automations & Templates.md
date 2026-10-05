@@ -53,7 +53,7 @@ conditions:
 
 ## React to waking up (the `suunto_app_woke_up` event)
 
-Fired once when a new sleep night first reaches the integration, i.e. after your morning watch sync plus up to one poll - not at the moment you wake. The first poll after a restart only takes stock, and an out-of-date night is never announced.
+Fired once when a new sleep night first reaches the integration, i.e. after your morning watch sync plus up to one poll - not at the moment you wake. The first poll after a restart only takes stock, and an out-of-date night is never announced. The watch also syncs during the night, so a night only counts once its last part ends at 4:00 or later the next morning; a fragment that arrives at 2 a.m. waits for the rest of the night (since 1.0.31).
 
 Event data: `night`, `wake_time`, `sleep_hours`, `sleep_quality_pct`, `hrv_ms`, `hrv_status`, `resting_hr_bpm`, `readiness`.
 
