@@ -1,6 +1,6 @@
 > **Suunto → Home Assistant** - bring your Suunto watch data (sleep, recovery, 24/7 activity, workouts, training load) into Home Assistant via the Suunto app's **Sports Tracker** backend. Email + password only. No Docker, no partner keys.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/MichalZaniewicz/ha-suunto) ![version](https://img.shields.io/badge/version-1.0.31-blue.svg)
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/MichalZaniewicz/ha-suunto) ![version](https://img.shields.io/badge/version-1.0.32-blue.svg)
 
 ```
 Suunto watch ──▶ Suunto app / Sports Tracker ──▶ Home Assistant
@@ -14,14 +14,16 @@ Suunto watch ──▶ Suunto app / Sports Tracker ──▶ Home Assistant
 
 One **Suunto** device exposing:
 
-- **100 live sensors + 3 binary sensors** - sleep, recovery, daily activity (including total energy and BMR), last workout (weather, route achievements, lap splits, HR zones), this-month and this-year totals, personal records and best efforts, lifetime totals, weekly volume, commute savings, and locally-computed training-load + recovery metrics (form forecast, training suggestion, readiness, a one-sentence daily brief).
+- **104 live sensors + 3 binary sensors** - sleep, recovery, daily activity (including total energy and BMR), last workout (weather, route achievements, lap splits, HR zones), this-month and this-year totals, personal records and best efforts, lifetime totals, weekly volume, commute savings, and locally-computed training-load + recovery metrics (form forecast, training suggestion, readiness, a one-sentence daily brief).
+- **Patterns in your own history** - sleep regularity, social jetlag, aerobic decoupling (heart-rate drift on long workouts) and personal insights (what goes with better or worse nights for you). See [[Sensors]].
+- **A Sync now button** that fetches everything from Suunto right away instead of waiting for the next poll.
 - **AI daily insight (optional)** - once a day an AI model of your choice (Gemini, OpenAI, Anthropic, Ollama, through Home Assistant's AI Task) reviews your sleep, recovery, training and activity, with advice and a status for the day. See [[AI Insight]].
 - **Gear tracking** - add a chain, tyres or shoes under Configure and each becomes its own distance sensor with a service interval. See [[Configuration]].
 - **Your actual watch model** on the device card itself (e.g. "Suunto 9 Peak Pro"), read from your most recent workout instead of a generic label.
 - **Three events** on the Home Assistant bus - `suunto_app_new_workout`, `suunto_app_woke_up` and `suunto_app_ai_insight` - plus **eight ready-to-import automation blueprints**. See [[Automations & Templates]].
 - **19 long-term statistics** (`suunto_app:*`) - hourly heart-rate / steps / energy / recovery curves and daily sleep / readiness / fitness trends, **backfilled retroactively** when your watch syncs late.
 - **A workouts calendar** + a **recent-workouts** list - your whole training history, browsable.
-- **63 ready-made Lovelace cards** in the companion repo [Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards) - zero-config for one Suunto account.
+- **66 ready-made Lovelace cards** in the companion repo [Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards) - zero-config for one Suunto account.
 - **Entity names in 8 languages** (English, Polish, German, Portuguese, French, Spanish, Italian, Dutch).
 
 See the full breakdown in **[[Sensors]]**, **[[Derived Metrics]]**, **[[Long-term Statistics]]** and **[[Workouts Calendar & Recent]]**.

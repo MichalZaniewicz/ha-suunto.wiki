@@ -1,5 +1,28 @@
 Notable changes per release. Releases are published on GitHub (HACS reads them); beta pre-releases are tagged `X.Y.ZbN`. This mirrors `CHANGELOG.md` in the repo.
 
+## 1.0.32
+- **Four new sensors about patterns in your own history**, all computed from
+  data the integration already downloads (no extra requests):
+  - **Sleep regularity**: the Sleep Regularity Index over the last four weeks,
+    with average bed and wake times and their spread.
+  - **Social jetlag**: how much later you sleep on Friday and Saturday nights.
+  - **Aerobic decoupling**: heart-rate drift against speed in the newest
+    workout of 40+ minutes, with a short per-workout trend.
+  - **Personal insights**: the clearest differences in HRV, resting HR and
+    sleep length after late workouts, training days, hard days, early
+    bedtimes and weekend nights, one finding per kind of night, as sentences
+    in your Home Assistant language (full sentences in English and Polish, a
+    short form in the others).
+- The AI daily insight now also receives these patterns as context.
+- **New Sync now button.** It fetches everything from Suunto right away
+  (activity, sleep, recovery, workouts and stats) instead of waiting for the
+  next poll, with the stored session, so no new login email. It cannot reach
+  the watch itself: the watch has to sync with the Suunto app first. A press
+  while a sync is still running is ignored, and a failed sync shows an error.
+  If the full night arrives with it, the woke-up event and the AI insight
+  follow as usual.
+- Names in all 8 languages. 100 -> 104 sensors.
+
 ## 1.0.31
 - **Fix: the woke-up event and the AI insight no longer fire in the middle of
   the night.** The watch also syncs while you sleep, so the first part of a
