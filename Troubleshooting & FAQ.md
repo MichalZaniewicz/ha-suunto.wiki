@@ -89,6 +89,12 @@ A known HACS-frontend issue unrelated to this integration; the icon shows fine o
 
 ---
 
+## Diagnostics
+
+Settings → Devices & Services → the Suunto entry's **⋮ menu → Download diagnostics** gives a redacted JSON dump of the integration's current state (useful when reporting a bug). Email, session token and GPS start coordinates are stripped; everything else - including the raw 24/7 sleep export used to build the sleep and nap sensors - is included as-is.
+
+---
+
 ## General
 
 **Is this official / will it keep working?**

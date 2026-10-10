@@ -43,4 +43,9 @@ content: |
 
 > The exact keys available in each attribute object mirror the workout fields documented in **[[Data & Units]]** (e.g. `start_time`, `activity`, `distance_meters`, `duration_minutes`, `avg_hr_bpm`, `max_hr_bpm`, `tss`). Use **Developer Tools → States** to inspect the attribute on your own data before building a card.
 
+Each entry also carries:
+
+- `start_lat` / `start_lon` - where the workout started, so you can plot more than just the latest one on a map (see [[Dashboard Examples]]). `null` on indoor workouts with no GPS.
+- `cadence_spm` and `stride_length_m` - the same running-dynamics figures behind the Cadence/Stride sensors, present only for foot-based activities (running, walking, trekking), `null` otherwise - so a custom card can chart cadence or stride trend across your recent runs.
+
 For a richer table you can use the custom [flex-table-card](https://github.com/custom-cards/flex-table-card) (HACS) pointed at the same attribute.

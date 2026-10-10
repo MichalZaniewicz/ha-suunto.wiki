@@ -1,8 +1,8 @@
 Copy-paste Lovelace cards. **Adjust the `sensor.suunto_...` prefix to match your device name** (see [[Sensors]] for how entity IDs are built). All cards are built-in to Home Assistant unless noted.
 
-> **Want a ready-made dashboard instead?** The companion repo **[Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards)** has 61 purpose-built Lovelace cards (last workout, HR zones, sleep, recovery, training load, commutes, gear, form forecast, daily brief and more) that auto-detect your Suunto device with zero YAML. The examples below use only built-in cards.
+> **Want a ready-made dashboard instead?** The companion repo **[Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards)** has 66 purpose-built Lovelace cards (last workout, HR zones, sleep, recovery, training load, commutes, gear, form forecast, daily brief and more) that auto-detect your Suunto device with zero YAML. The examples below use only built-in cards.
 
-A full example dashboard ships in the repo's README screenshot - these are the building blocks.
+The sections below are the building blocks.
 
 ---
 
@@ -164,6 +164,10 @@ type: map
 entities:
   - sensor.suunto_last_workout_location
 ```
+
+The same `start_lat` / `start_lon` are also present on every entry of the **Recent workouts** sensor's `workouts` attribute, if you'd like to plot more than just the latest one (e.g. with a template sensor or a custom card). See [[Workouts Calendar & Recent]].
+
+The same sensor also carries a `route` attribute: the last workout's full GPS track as a downsampled `[[lat, lon, speed_kmh], ...]` list (up to 300 points), each vertex carrying its own speed so a custom card can color the route by pace without a second data source. It's deliberately excluded from Home Assistant's recorder (only the live state matters for this), so it won't bloat your history database. `route` is absent on indoor workouts, same as `latitude`/`longitude`.
 
 ## Lifetime totals per sport (table)
 

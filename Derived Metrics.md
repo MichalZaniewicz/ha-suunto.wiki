@@ -1,6 +1,6 @@
 The integration computes a set of training-load and recovery metrics **locally inside Home Assistant** from the history it fetches (sleep ~60 days, workouts ~90 days). They are pure functions (no network), covered by deterministic unit tests. Inputs and units come from **[[Data & Units]]**; the sensors are listed in **[[Sensors]]**.
 
-> **All of these are computed by this integration, not read from Suunto.** CTL/ATL/TSB and ACWR are standard sports-science models; **Readiness is a heuristic of our own** (weights are our choice), not an official Suunto score.
+> **All of these are computed by this integration, not read from Suunto.** CTL/ATL/TSB and ACWR are standard sports-science models; **Readiness**, **training suggestion**, **unusual recovery**, the **form forecast** and the **daily brief** are heuristics of our own (Readiness weights are our choice), not official Suunto metrics.
 
 ---
 

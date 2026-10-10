@@ -58,15 +58,15 @@ Login returns `{sessionkey, username, userKey}`:
 | `coordinator.py` | the two coordinators, field mapping, derived-metric assembly, statistics import |
 | `metrics.py` | **pure** functions: CTL/ATL/TSB, ACWR, baselines, readiness (unit-tested) |
 | `statistics.py` | bucketing + external-statistics import helpers |
-| `sensor.py` | the 56 sensor descriptions |
+| `sensor.py` | the 104 sensor descriptions, plus the gear and AI insight sensors |
 | `calendar.py` | the workouts calendar entity |
-| `config_flow.py` | login + reauth + options (poll intervals) |
+| `config_flow.py` | login + reauth + the options menu (intervals and fuel figures, AI insight, gear) |
 | `const.py` | constants, look-back windows, `activityId` map |
 
 ---
 
 ## Platform / HA API notes
 
-- Platforms: `["sensor", "calendar"]`.
+- Platforms: `["sensor", "binary_sensor", "calendar", "button", "switch"]`.
 - Minimum HA: **2024.12.0**. Uses `entry.runtime_data` (2024.5+), `DataUpdateCoordinator(config_entry=...)` (2024.8+), modern reauth helpers (2024.8+), the `OptionsFlow` `config_entry` property (2024.11+), and PEP 695 `type` aliases (Py 3.12).
 - `manifest.json` declares `after_dependencies: ["recorder"]` for the statistics import.

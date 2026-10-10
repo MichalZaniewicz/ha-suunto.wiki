@@ -33,11 +33,62 @@ Only there while the AI insight is turned on:
 
 | Entity | What it does |
 | --- | --- |
-| **AI insight** sensor | State is the headline. Attributes include `status`, `sections` (each with `status` and `text`), `advice`, `warning`, `generated_at` and `paused`. |
+| **AI insight** sensor | State is the headline. Attributes are listed below. |
 | **Generate AI insight** button | Runs the analysis now, even if today's is already done. |
 | **Automatic AI insight** switch | Off pauses every automatic run, so nothing is spent. The button still works and the last result stays. Turning it on after the fallback hour with nothing generated today runs today's analysis right away. |
 
 The switch is a normal entity, so automations can flip it too, for example off for a holiday.
+
+## The AI insight sensor
+
+The state is the headline. Attributes:
+
+| Attribute | Meaning |
+| --- | --- |
+| `status` | The overall call for today: `good` / `ok` / `caution` / `rest`. |
+| `sections` | The review split by topic, see below. |
+| `advice` | A list of concrete pieces of advice. |
+| `warning` | Only set when something needs attention. |
+| `for_date` | The day the review is for. |
+| `generated_at` | When it was generated. |
+| `sleep_night` / `sleep_stale` | Which night it was based on. |
+| `ai_task_entity` | The AI Task entity that wrote it. |
+| `generating` | `true` while a run is in progress. |
+| `error` | The last failure, if any. |
+| `paused` | `true` while the *Automatic AI insight* switch is off. |
+
+The long text is kept out of the recorder.
+
+`sections` splits the review by topic, always in this order, each with its own `status` (`good` / `ok` / `caution`) and `text` (two paragraphs, separated by a blank line); a section with no data is left out:
+
+| Key | Covers |
+| --- | --- |
+| `sleep` | last night's duration, deep/REM and quality, consistency over the last nights, the sleep goal |
+| `recovery` | HRV and resting HR against your baselines, readiness, recovery balance, stress |
+| `training` | the last 14 days of workouts, CTL/ATL/TSB/ACWR, weekly volume, the form forecast |
+| `activity` | yesterday's complete steps and active calories against your goals (today so far only as a partial figure), the streak |
+
+Read one section in a template (adjust the `sensor.suunto_...` prefix to your device, see [[Sensors]]):
+
+```yaml
+{{ state_attr('sensor.suunto_ai_insight', 'sections').sleep.text }}
+```
+
+## What is sent to the model
+
+A compact summary of numbers the integration has already computed:
+
+- last night's sleep
+- 14 nights of HRV and resting HR, and their baselines
+- readiness
+- CTL/ATL/TSB/ACWR and the form forecast
+- the last 14 days of workouts
+- yesterday's and today's steps and active calories
+- your Suunto app goals
+- the patterns from your own history (see [[Sensors]])
+- your own notes from the Configure screen, if you wrote any
+
+That is roughly 1-3k tokens. Nothing extra is fetched from Suunto, and the answer is in your Home Assistant language.
 
 ## Get it as a notification
 
@@ -49,7 +100,7 @@ Every successful run fires a `suunto_app_ai_insight` event with the whole review
 
 [![Open your Home Assistant instance and show the blueprint import dialog with the ai-insight-report blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fai_insight_report.yaml)
 
-More on the event in [[Automations & Templates]]. The full attribute list is in the [README](https://github.com/MichalZaniewicz/ha-suunto#ai-daily-insight-optional).
+More on the event in [[Automations & Templates]]. All eight blueprints are on [[Blueprints]].
 
 ## Privacy
 

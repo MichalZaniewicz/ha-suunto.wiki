@@ -79,7 +79,7 @@ Fired after every successful AI daily insight run (see [[AI Insight]]). The even
 
 ## Blueprints
 
-Eight ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons are in the [README](https://github.com/MichalZaniewicz/ha-suunto#automation-blueprints).
+Eight ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons for all eight are on [[Blueprints]].
 
 | Blueprint | What it does |
 |-----------|--------------|

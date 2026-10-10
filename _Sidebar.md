@@ -16,6 +16,7 @@
 
 **Build with it**
 - [[Dashboard Examples]]
+- [[Blueprints]]
 - [[Automations & Templates]]
 
 **Under the hood**

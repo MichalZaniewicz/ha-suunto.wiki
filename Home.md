@@ -20,10 +20,10 @@ One **Suunto** device exposing:
 - **AI daily insight (optional)** - once a day an AI model of your choice (Gemini, OpenAI, Anthropic, Ollama, through Home Assistant's AI Task) reviews your sleep, recovery, training and activity, with advice and a status for the day. See [[AI Insight]].
 - **Gear tracking** - add a chain, tyres or shoes under Configure and each becomes its own distance sensor with a service interval. See [[Configuration]].
 - **Your actual watch model** on the device card itself (e.g. "Suunto 9 Peak Pro"), read from your most recent workout instead of a generic label.
-- **Three events** on the Home Assistant bus - `suunto_app_new_workout`, `suunto_app_woke_up` and `suunto_app_ai_insight` - plus **eight ready-to-import automation blueprints**. See [[Automations & Templates]].
+- **Three events** on the Home Assistant bus - `suunto_app_new_workout`, `suunto_app_woke_up` and `suunto_app_ai_insight` - plus **eight ready-to-import automation blueprints**. See [[Automations & Templates]] and [[Blueprints]].
 - **19 long-term statistics** (`suunto_app:*`) - hourly heart-rate / steps / energy / recovery curves and daily sleep / readiness / fitness trends, **backfilled retroactively** when your watch syncs late.
 - **A workouts calendar** + a **recent-workouts** list - your whole training history, browsable.
-- **66 ready-made Lovelace cards** in the companion repo [Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards) - zero-config for one Suunto account.
+- **66 ready-made Lovelace cards** in the companion repo [Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards) - zero-config for one Suunto account. Each card auto-detects your Suunto device (zero YAML for the common case), themes with your Home Assistant theme automatically, and follows your HA language.
 - **Entity names in 8 languages** (English, Polish, German, Portuguese, French, Spanish, Italian, Dutch).
 
 See the full breakdown in **[[Sensors]]**, **[[Derived Metrics]]**, **[[Long-term Statistics]]** and **[[Workouts Calendar & Recent]]**.
@@ -52,7 +52,8 @@ See the full breakdown in **[[Sensors]]**, **[[Derived Metrics]]**, **[[Long-ter
 | **[[Data & Units]]** | Backend fields, units and the gotchas (Hz, calories, centiseconds) |
 | **[[Architecture]]** | Backends, the two coordinators, auth pipeline, data flow |
 | **[[Dashboard Examples]]** | Copy-paste Lovelace YAML (gauges, charts, calendar, tables) |
-| **[[Automations & Templates]]** | The two events, seven blueprints, example automations + template snippets |
+| **[[Blueprints]]** | The eight automation blueprints, with import buttons |
+| **[[Automations & Templates]]** | The three events, the eight blueprints, example automations + template snippets |
 | **[[Troubleshooting & FAQ]]** | Common issues and answers |
 | **[[Privacy & Disclaimer]]** | ToS, data handling, security model |
 | **[[Development & Releasing]]** | Repo layout, validation, release / beta workflow |

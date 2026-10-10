@@ -1,0 +1,59 @@
+Eight ready-to-import automation blueprints ship in the repo under [`blueprints/automation/suunto_app/`](https://github.com/MichalZaniewicz/ha-suunto/tree/main/blueprints/automation/suunto_app). They wrap the events and sensors described in [[Automations & Templates]], so you don't have to write the YAML yourself - each just asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs.
+
+Click a badge to open the import dialog in your own Home Assistant, or see [Import manually](#import-manually) at the bottom.
+
+---
+
+## [New Workout Notification](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/new_workout_notification.yaml)
+
+Runs your action with a one-line workout summary whenever `suunto_app_new_workout` fires.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the new-workout-notification blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fnew_workout_notification.yaml)
+
+## [Low Readiness Alert](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/low_readiness_alert.yaml)
+
+Runs your action once when the Readiness sensor drops below a threshold you set.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the low-readiness-alert blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Flow_readiness_alert.yaml)
+
+## [Unusual Recovery Alert](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/unusual_recovery_alert.yaml)
+
+Runs your action the moment the Unusual recovery sensor turns on.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the unusual-recovery-alert blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Funusual_recovery_alert.yaml)
+
+## [Weekly Training Digest](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/weekly_digest.yaml)
+
+Runs your action with a weekly summary (workouts, distance, time, form) on the day(s)/time you pick.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the weekly-digest blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fweekly_digest.yaml)
+
+## [Good Morning Routine](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/good_morning.yaml)
+
+Runs one action after a good night and another after a rough one (readiness threshold you set) when `suunto_app_woke_up` fires.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the good-morning blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fgood_morning.yaml)
+
+## [After a Long Workout](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/long_workout_finished.yaml)
+
+Runs your action when a new workout at least as long as your threshold syncs in.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the long-workout-finished blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Flong_workout_finished.yaml)
+
+## [Gear Service Reminder](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/gear_service_reminder.yaml)
+
+Runs your action once when a tracked piece of gear reaches its service interval. Gear is added under the integration's **Configure** menu, see [[Configuration]].
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the gear-service-reminder blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fgear_service_reminder.yaml)
+
+## [AI Insight Report](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/ai_insight_report.yaml)
+
+Sends the daily AI insight when it is generated: short (headline, section statuses, warning, advice) or full, for the sections and days you pick. Needs the AI insight turned on, see [[AI Insight]].
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the ai-insight-report blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fai_insight_report.yaml)
+
+---
+
+## Import manually
+
+Settings -> Automations & Scenes -> Blueprints -> **Import Blueprint**, and paste a blueprint's GitHub URL (the title links above).
