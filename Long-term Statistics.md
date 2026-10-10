@@ -84,6 +84,7 @@ You can also inspect/clean them in **Developer Tools → Statistics**.
 
 ## Notes & limits
 
-- **Backfill window ~ 5 days.** A sync delayed beyond that won't fill the part older than the window.
+- **Backfill window ~ 5 days**, starting on a full hour. A sync delayed beyond that won't fill the part older than the window.
+- Only rows that changed since the previous import are written (about 2 per statistic an hour); the whole window is imported once after each restart.
 - The import runs in the **history** coordinator (hourly cadence is plenty) and is wrapped so an import hiccup never blanks the normal sensor update - but a genuine auth failure still triggers reauth.
 - Requires the **Recorder** integration (declared as an `after_dependencies`).

@@ -144,11 +144,11 @@ Ten sensors: the same five totals for the current calendar month and the current
 
 | Sensor | Entity (example) | Unit | Notes |
 |--------|------------------|------|-------|
-| Training records | `sensor.suunto_training_records` | d | State = longest-ever streak of consecutive training days. Attributes: all-time fastest pace, biggest climb, longest, farthest and highest-TSS single workout, each with the workout it happened in. Seeded once from your whole history. |
+| Training records | `sensor.suunto_training_records` | d | State = longest-ever streak of consecutive training days. Attributes: all-time fastest pace, biggest climb, longest, farthest and highest-TSS single workout, each with the workout it happened in. Seeded from your whole history by one deep scan, kept on disk and redone once a week. |
 | Training records (this month) | `sensor.suunto_training_records_month` | d | Same five records, scoped to the current month. |
 | Training records (this year) | `sensor.suunto_training_records_year` | d | Same five records, scoped to the current year. |
 | Current streak | `sensor.suunto_current_streak` | d | Days in a row you have trained right now; back to 0 the moment a day is skipped. |
-| Best efforts | `sensor.suunto_best_efforts` | - | State = how many standard distances (1K, 5K, 10K, half, marathon) have a recorded best; times ride in attributes. Foot-based activities only, tracked from when you install 1.0.25+, not retroactively. |
+| Best efforts | `sensor.suunto_best_efforts` | - | State = how many standard distances (1K, 5K, 10K, half, marathon) have a recorded best; times ride in attributes. Foot-based activities only, tracked from when you install 1.0.25+, not retroactively; kept on disk since 1.0.34, so a restart does not lose them. |
 
 ---
 
@@ -227,7 +227,7 @@ Computed from the 60 nights and 90 days of workouts the integration already down
 |--------|------------------|------|-------|
 | Sleep regularity | `sensor.suunto_sleep_regularity` | - (-100..100) | Sleep Regularity Index over the last four weeks: the chance of being asleep or awake at the same minute on two days in a row, computed minute by minute from the sleep fragments (wake-ups count as awake). 100 = identical schedule every day. Attributes: `avg_bedtime`, `avg_wake_time`, `bedtime_sd_min`, `wake_time_sd_min`, `nights`, `pairs`. Needs at least 5 pairs of consecutive nights; a night without the watch costs a pair instead of reading as awake. |
 | Social jetlag | `sensor.suunto_social_jetlag` | min | How much later the middle of your sleep sits on Friday and Saturday nights than on work nights. Negative = earlier on weekends. Attributes: `free_midpoint`, `work_midpoint`, `free_nights`, `work_nights`. |
-| Aerobic decoupling | `sensor.suunto_aerobic_decoupling` | % | Heart-rate drift against moving speed between the two halves of the newest workout of 40+ minutes (after a 5-minute warm-up, with GPS; stops below 1 m/s are left out). Under ~5 % = solid aerobic base. Attributes: each half's speed and HR, `analyzed_minutes`, `activity`, `start_time`, and `history` (last 10 analysed workouts). Speed, not power, so terrain and wind make a single value rough; watch the trend. Kept in memory, so after a restart the history refills from the newest workouts onward. |
+| Aerobic decoupling | `sensor.suunto_aerobic_decoupling` | % | Heart-rate drift against moving speed between the two halves of the newest workout of 40+ minutes (after a 5-minute warm-up, with GPS; stops below 1 m/s are left out). Under ~5 % = solid aerobic base. Attributes: each half's speed and HR, `analyzed_minutes`, `activity`, `start_time`, and `history` (last 10 analysed workouts). Speed, not power, so terrain and wind make a single value rough; watch the trend. Kept on disk, so it survives a restart. |
 | Personal insights | `sensor.suunto_personal_insights` | - | The strongest "with vs without" pattern as a sentence in your Home Assistant language (full sentences in English and Polish, a short form in the others). Compares nights after late workouts (ending after 20:00), training days, your hardest days, early bedtimes and Friday/Saturday nights against the rest, for HRV, resting HR and sleep length. A finding needs at least 4 nights on each side and a clear difference; one finding per kind of night. `insights` holds up to 5, each with `condition`, `metric`, `with`, `without`, `diff_pct`, `effect_size`, `n_with`, `n_without`, `favorable` and `text`. Correlations in your own data, not proof of cause. |
 
 ---
