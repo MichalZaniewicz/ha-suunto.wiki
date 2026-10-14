@@ -5,6 +5,7 @@
 - [[Installation]]
 - [[Configuration]]
 - [[AI Insight]]
+- [[Ask Assist]]
 
 **Reference**
 - [[Sensors]]

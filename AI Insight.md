@@ -22,7 +22,7 @@ You need Home Assistant **2025.8 or newer**.
 
 ## How it works
 
-- **Once a day, after your morning sync.** The analysis starts when your watch sync brings in last night's sleep. If no new night has arrived by the fallback hour (10:00 by default), it runs anyway and once more when the night shows up. A night counts only once its last part ends at 4:00 or later, so a fragment the watch syncs at 2 a.m. does not trigger a run; a run that saw only part of the night is redone when the rest arrives (since 1.0.31).
+- **Once a day, after your morning sync.** The analysis starts when your watch sync brings in last night's sleep. If no new night has arrived by the fallback hour (10:00 by default), it runs anyway and once more when the night shows up. If only the start of last night has synced by then (you are still asleep), the fallback hour waits until you are up and the full night is in, at most 3 hours (since 1.0.36). A night counts only once its last part ends at 4:00 or later, so a fragment the watch syncs at 2 a.m. does not trigger a run; a run that saw only part of the night is redone when the rest arrives (since 1.0.31).
 - **Stored, not repeated.** The result survives restarts, so a restart never pays for the same analysis twice. A failed run (provider down, quota) is retried at most 3 times a day.
 - **Yesterday for activity.** In the morning today has barely started, so the daily activity section judges yesterday's complete day against your goals; today's figures are mentioned only as "so far".
 - **Small and cheap.** Only numbers the integration has already computed are sent, about 1-3k tokens per run. That is a cent or less per day on cloud models, and within Gemini's free tier. Nothing extra is fetched from Suunto.

@@ -1,6 +1,6 @@
 > **Suunto → Home Assistant** - bring your Suunto watch data (sleep, recovery, 24/7 activity, workouts, training load) into Home Assistant via the Suunto app's **Sports Tracker** backend. Email + password only. No Docker, no partner keys.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/MichalZaniewicz/ha-suunto) ![version](https://img.shields.io/badge/version-1.0.35-blue.svg)
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/MichalZaniewicz/ha-suunto) ![version](https://img.shields.io/badge/version-1.0.36-blue.svg)
 
 ```
 Suunto watch ──▶ Suunto app / Sports Tracker ──▶ Home Assistant
@@ -18,6 +18,7 @@ One **Suunto** device exposing:
 - **Patterns in your own history** - sleep regularity, social jetlag, aerobic decoupling (heart-rate drift on long workouts) and personal insights (what goes with better or worse nights for you). See [[Sensors]].
 - **A Sync now button** that fetches everything from Suunto right away instead of waiting for the next poll.
 - **AI daily insight (optional)** - once a day an AI model of your choice (Gemini, OpenAI, Anthropic, Ollama, through Home Assistant's AI Task) reviews your sleep, recovery, training and activity, with advice and a status for the day. See [[AI Insight]].
+- **Ask Assist** - ask your voice assistant or the Assist chat "how did I sleep?", "can I train hard today?" or "how far did I ride this month?"; eight read-only tools answer from data already downloaded. See [[Ask Assist]].
 - **Gear tracking** - add a chain, tyres or shoes under Configure and each becomes its own distance sensor with a service interval. See [[Configuration]].
 - **Your actual watch model** on the device card itself (e.g. "Suunto 9 Peak Pro"), read from your most recent workout instead of a generic label.
 - **Three events** on the Home Assistant bus - `suunto_app_new_workout`, `suunto_app_woke_up` and `suunto_app_ai_insight` - plus **eight ready-to-import automation blueprints**. See [[Automations & Templates]] and [[Blueprints]].
