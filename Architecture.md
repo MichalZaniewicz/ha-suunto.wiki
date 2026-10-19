@@ -58,7 +58,7 @@ Login returns `{sessionkey, username, userKey}`:
 | `coordinator.py` | the two coordinators, field mapping, derived-metric assembly, statistics import |
 | `metrics.py` | **pure** functions: CTL/ATL/TSB, ACWR, baselines, readiness (unit-tested) |
 | `statistics.py` | bucketing + external-statistics import helpers |
-| `sensor.py` | the 104 sensor descriptions, plus the gear and AI insight sensors |
+| `sensor.py` | the 106 sensor descriptions, plus the gear and AI insight sensors |
 | `calendar.py` | the workouts calendar entity |
 | `config_flow.py` | login + reauth + the options menu (intervals and fuel figures, AI insight, gear) |
 | `const.py` | constants, look-back windows, `activityId` map |

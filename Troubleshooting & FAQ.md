@@ -39,6 +39,9 @@ By design - stride length is only computed for foot-based activities. See [[Acti
 **The long-term statistics aren't appearing.**
 They are **external statistics**, not entities - find them in a **Statistics Graph** card or **Developer Tools → Statistics**, searching `suunto_app:`. They also require the **Recorder** integration (enabled by default). Give it a history cycle (default 60 min) to import.
 
+**Settings > Repairs says "Suunto watch has not synced".**
+No new data has come from your watch for 24 hours, so every sensor still shows the old numbers. Open the Suunto app on your phone with Bluetooth on to sync the watch; the notice clears itself on the next update after that (1.0.37+). The *Last watch sync* sensor shows when data last arrived.
+
 **A late watch sync - will the missed hours show up?**
 Yes, if the sync lands within the **~5-day backfill window**. Older than that won't backfill. See [[Long-term Statistics]].
 

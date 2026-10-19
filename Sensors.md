@@ -38,7 +38,16 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 | Sensor | Entity (example) | Unit | Notes |
 |--------|------------------|------|-------|
 | Recovery balance | `sensor.suunto_recovery_balance` | % | Suunto's resources/balance metric. |
-| Stress state | `sensor.suunto_stress_state` | - | Enum-style integer from the watch. |
+| Stress state | `sensor.suunto_stress_state` | - | Integer from the watch, sampled every 30 minutes: 1 recovering, 2 active, 3 inactive, 4 stressed (mapped from live data; the same four states as the Suunto app's "Resources" chart). The name is in the `state_name` attribute (1.0.37+). |
+| Stress today | `sensor.suunto_stress_today` | min | Minutes stressed today (1.0.37+). Attributes: `recovering_minutes`, `active_minutes`, `inactive_minutes`, `stressed_minutes`, `samples`, `date`, and `yesterday` with the same fields for the last complete day. Each 30-minute sample counts once. Today fills in as the watch syncs. |
+
+---
+
+## Watch sync  *(Source: History)*
+
+| Sensor | Entity (example) | Unit | Notes |
+|--------|------------------|------|-------|
+| Last watch sync | `sensor.suunto_last_sync` | timestamp | The newest moment any stream has data for (10-minute activity, 30-minute stress, sleep fragment ends, workout ends), i.e. roughly when the watch last synced (1.0.37+). Attributes: `hours_ago`, `stale` (over 24 hours). While it is stale, a notice "Suunto watch has not synced" appears in **Settings > Repairs**; it clears itself after the next sync. Sleep and stress data can arrive a few hours after the steps: Suunto processes them later. |
 
 ---
 
@@ -167,7 +176,7 @@ Attributes on both: `rides`, `days`, `avg_duration_min`, `fuel_saved_l`, `money_
 
 ## Gear  *(Source: History)*
 
-One distance sensor per piece of gear you add under **Configure -> Add gear to track** (see [[Configuration]]). These are on top of the 104 sensors; the name is the one you typed.
+One distance sensor per piece of gear you add under **Configure -> Add gear to track** (see [[Configuration]]). These are on top of the 106 sensors; the name is the one you typed.
 
 | Attribute | Meaning |
 |-----------|---------|
@@ -230,7 +239,7 @@ Computed from the 60 nights and 90 days of workouts the integration already down
 | Sleep regularity | `sensor.suunto_sleep_regularity` | - (-100..100) | Sleep Regularity Index over the last four weeks: the chance of being asleep or awake at the same minute on two days in a row, computed minute by minute from the sleep fragments (wake-ups count as awake). 100 = identical schedule every day. Attributes: `avg_bedtime`, `avg_wake_time`, `bedtime_sd_min`, `wake_time_sd_min`, `nights`, `pairs`. Needs at least 5 pairs of consecutive nights; a night without the watch costs a pair instead of reading as awake. |
 | Social jetlag | `sensor.suunto_social_jetlag` | min | How much later the middle of your sleep sits on Friday and Saturday nights than on work nights. Negative = earlier on weekends. Attributes: `free_midpoint`, `work_midpoint`, `free_nights`, `work_nights`. |
 | Aerobic decoupling | `sensor.suunto_aerobic_decoupling` | % | Heart-rate drift against moving speed between the two halves of the newest workout of 40+ minutes (after a 5-minute warm-up, with GPS; stops below 1 m/s are left out). Under ~5 % = solid aerobic base. Attributes: each half's speed and HR, `analyzed_minutes`, `activity`, `start_time`, and `history` (last 10 analysed workouts). Speed, not power, so terrain and wind make a single value rough; watch the trend. Kept on disk, so it survives a restart. |
-| Personal insights | `sensor.suunto_personal_insights` | - | The strongest "with vs without" pattern as a sentence in your Home Assistant language (full sentences in English and Polish, a short form in the others). Compares nights after late workouts (ending after 20:00), training days, your hardest days, early bedtimes and Friday/Saturday nights against the rest, for HRV, resting HR and sleep length. A finding needs at least 4 nights on each side and a clear difference; one finding per kind of night. `insights` holds up to 5, each with `condition`, `metric`, `with`, `without`, `diff_pct`, `effect_size`, `n_with`, `n_without`, `favorable` and `text`. Correlations in your own data, not proof of cause. |
+| Personal insights | `sensor.suunto_personal_insights` | - | The strongest "with vs without" pattern as a sentence in your Home Assistant language (full sentences in English and Polish, a short form in the others). Compares nights after late workouts (ending after 20:00), training days, your hardest days, early bedtimes and Friday/Saturday nights against the rest, for HRV, resting HR and sleep length. Since 1.0.37 it also compares each sport's speed per heartbeat (metres per beat, `metric: efficiency`) in heat (25°C and above, `hot_weather`) or cold (5°C and below, `cold_weather`) against mild weather, from the weather stored with each outdoor workout; those findings count workouts and add `activity`, `threshold_c`, `with_speed_kmh`, `with_hr`, `without_speed_kmh`, `without_hr`. A finding needs at least 4 nights (or workouts) on each side and a clear difference; one finding per condition. `insights` holds up to 7, each with `condition`, `metric`, `with`, `without`, `diff_pct`, `effect_size`, `n_with`, `n_without`, `favorable` and `text`. Correlations in your own data, not proof of cause. |
 
 ---
 

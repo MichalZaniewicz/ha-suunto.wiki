@@ -1,6 +1,6 @@
 > **Suunto → Home Assistant** - bring your Suunto watch data (sleep, recovery, 24/7 activity, workouts, training load) into Home Assistant via the Suunto app's **Sports Tracker** backend. Email + password only. No Docker, no partner keys.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/MichalZaniewicz/ha-suunto) ![version](https://img.shields.io/badge/version-1.0.36-blue.svg)
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/MichalZaniewicz/ha-suunto) ![version](https://img.shields.io/badge/version-1.0.37-blue.svg)
 
 ```
 Suunto watch ──▶ Suunto app / Sports Tracker ──▶ Home Assistant
@@ -14,8 +14,9 @@ Suunto watch ──▶ Suunto app / Sports Tracker ──▶ Home Assistant
 
 One **Suunto** device exposing:
 
-- **104 live sensors + 3 binary sensors** - sleep, recovery, daily activity (including total energy and BMR), last workout (weather, route achievements, lap splits, HR zones), this-month and this-year totals, personal records and best efforts, lifetime totals, weekly volume, commute savings, and locally-computed training-load + recovery metrics (form forecast, training suggestion, readiness, a one-sentence daily brief).
-- **Patterns in your own history** - sleep regularity, social jetlag, aerobic decoupling (heart-rate drift on long workouts) and personal insights (what goes with better or worse nights for you). See [[Sensors]].
+- **106 live sensors + 3 binary sensors** - sleep, recovery, daily activity (including total energy and BMR), last workout (weather, route achievements, lap splits, HR zones), this-month and this-year totals, personal records and best efforts, lifetime totals, weekly volume, commute savings, and locally-computed training-load + recovery metrics (form forecast, training suggestion, readiness, a one-sentence daily brief).
+- **Patterns in your own history** - sleep regularity, social jetlag, aerobic decoupling (heart-rate drift on long workouts) and personal insights (what goes with better or worse nights for you, and how heat and cold change your efficiency). See [[Sensors]].
+- **A nudge to sync** - the time of the newest data from your watch, and a notice in Settings > Repairs when the watch has not synced for 24 hours. See [[Sensors]].
 - **A Sync now button** that fetches everything from Suunto right away instead of waiting for the next poll.
 - **AI daily insight (optional)** - once a day an AI model of your choice (Gemini, OpenAI, Anthropic, Ollama, through Home Assistant's AI Task) reviews your sleep, recovery, training and activity, with advice and a status for the day. See [[AI Insight]].
 - **Ask Assist** - ask your voice assistant or the Assist chat "how did I sleep?", "can I train hard today?" or "how far did I ride this month?"; eight read-only tools answer from data already downloaded. See [[Ask Assist]].
