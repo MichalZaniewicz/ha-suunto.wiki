@@ -25,7 +25,7 @@ One **Suunto** device exposing:
 - **Three events** on the Home Assistant bus - `suunto_app_new_workout`, `suunto_app_woke_up` and `suunto_app_ai_insight` - plus **eight ready-to-import automation blueprints**. See [[Automations & Templates]] and [[Blueprints]].
 - **19 long-term statistics** (`suunto_app:*`) - hourly heart-rate / steps / energy / recovery curves and daily sleep / readiness / fitness trends, **backfilled retroactively** when your watch syncs late.
 - **A workouts calendar** + a **recent-workouts** list - your whole training history, browsable.
-- **66 ready-made Lovelace cards** in the companion repo [Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards) - zero-config for one Suunto account. Each card auto-detects your Suunto device (zero YAML for the common case), themes with your Home Assistant theme automatically, and follows your HA language.
+- **67 ready-made Lovelace cards** in the companion repo [Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards) - zero-config for one Suunto account. Each card auto-detects your Suunto device (zero YAML for the common case), themes with your Home Assistant theme automatically, and follows your HA language.
 - **Entity names in 8 languages** (English, Polish, German, Portuguese, French, Spanish, Italian, Dutch).
 
 See the full breakdown in **[[Sensors]]**, **[[Derived Metrics]]**, **[[Long-term Statistics]]** and **[[Workouts Calendar & Recent]]**.
