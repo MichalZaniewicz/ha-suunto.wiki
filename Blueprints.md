@@ -1,4 +1,4 @@
-Eight ready-to-import automation blueprints ship in the repo under [`blueprints/automation/suunto_app/`](https://github.com/MichalZaniewicz/ha-suunto/tree/main/blueprints/automation/suunto_app). They wrap the events and sensors described in [[Automations & Templates]], so you don't have to write the YAML yourself - each just asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs.
+Nine ready-to-import automation blueprints ship in the repo under [`blueprints/automation/suunto_app/`](https://github.com/MichalZaniewicz/ha-suunto/tree/main/blueprints/automation/suunto_app). They wrap the events and sensors described in [[Automations & Templates]], so you don't have to write the YAML yourself - each just asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs.
 
 Click a badge to open the import dialog in your own Home Assistant, or see [Import manually](#import-manually) at the bottom.
 
@@ -52,7 +52,15 @@ Sends the daily AI insight when it is generated: short (headline, section status
 
 [![Open your Home Assistant instance and show the blueprint import dialog with the ai-insight-report blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fai_insight_report.yaml)
 
+## [AI Weekly Summary Report](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/ai_weekly_summary_report.yaml)
+
+Sends the weekly AI summary when it is generated: short (headline, section statuses, warning, plan for next week) or full, for the sections and week statuses you pick. Needs the AI turned on, see [[AI Insight]]. Since 1.0.38.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the ai-weekly-summary-report blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fai_weekly_summary_report.yaml)
+
 ---
+
+> **Saving failed with "expected dictionary at 'actions[1]'"?** Six blueprints (new workout, low readiness, unusual recovery, weekly digest, long workout, gear service) had that bug before 1.0.38: the automation editor stores an action as a list and they put it inside their own list of actions. Re-import them (or update them under Settings > Blueprints) to get the fixed version.
 
 ## Import manually
 

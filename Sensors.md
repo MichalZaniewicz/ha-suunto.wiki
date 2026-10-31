@@ -269,8 +269,23 @@ Only there while the AI daily insight is turned on. **Not** part of the sensor c
 | AI insight (sensor) | State is the AI's headline for today. Attributes: `status` (`good`/`ok`/`caution`/`rest`), `sections` (sleep, recovery, training, activity, each with `status` and `text`), `advice`, `warning`, `generated_at`, `paused` and more. |
 | Generate AI insight (button) | Runs the analysis now. |
 | Automatic AI insight (switch) | Off pauses the automatic daily runs, so nothing is spent. |
+| Weekly AI summary (sensor) | State is the week's headline; same attributes plus `week_start`, `for_date`, `weekday`, `hour`. Since 1.0.38. |
+| Generate weekly AI summary (button) | Writes the summary now, for the seven days ending today. |
+| Automatic weekly AI summary (switch) | Off pauses the weekly automatic run. |
 
 Setup and behaviour: [[AI Insight]].
+
+---
+
+## Event entities  *(since 1.0.38)*
+
+**Not** part of the sensor count. *Workout* (new workout), *Morning* (woke up) and, with the AI on, *AI report* (daily insight / weekly summary) mirror the bus events; see [[Automations & Templates]].
+
+---
+
+## Icons that follow the state  *(since 1.0.38)*
+
+Icons come from the integration's `icons.json`, and some change with the state: Training suggestion (sofa, walk, run, sprint), HRV status, Readiness (the gauge fills up), Recovery balance (battery level), Stress state (one icon per state), Current streak (a flame that goes out at 0), Days since last workout, Last feeling (sad to happy face), achievements, and the three binary sensors. An icon you set yourself on an entity still wins.
 
 ---
 

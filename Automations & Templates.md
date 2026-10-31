@@ -47,13 +47,13 @@ conditions:
     value_template: "{{ 'COMMUTE' not in (trigger.event.data.tags or []) }}"
 ```
 
-> **It will not spam you.** The first poll after a Home Assistant restart only takes stock of the workouts that already exist, a failed fetch is not mistaken for an empty account, and a workout that surfaces more than a week after it happened is recorded silently. You only ever get events for genuinely new sessions.
+> **It will not spam you, and it will not miss one.** The very first poll after installing only takes stock of the workouts that already exist, a failed fetch is not mistaken for an empty account, and a workout that surfaces more than a week after it happened is recorded silently. Since 1.0.38 the integration remembers what it has announced across restarts, so a workout that synced while Home Assistant was off still fires after the restart; events found while Home Assistant is still starting wait until it has started (automations armed) and then fire in order.
 
 ---
 
 ## React to waking up (the `suunto_app_woke_up` event)
 
-Fired once when a new sleep night first reaches the integration, i.e. after your morning watch sync plus up to one poll - not at the moment you wake. The first poll after a restart only takes stock, and an out-of-date night is never announced. The watch also syncs during the night, so a night only counts once its last part ends at 4:00 or later the next morning; a fragment that arrives at 2 a.m. waits for the rest of the night (since 1.0.31).
+Fired once when a new sleep night first reaches the integration, i.e. after your morning watch sync plus up to one poll - not at the moment you wake. The night already announced is remembered across restarts (since 1.0.38), so a morning that synced while Home Assistant was off is still announced; an out-of-date night never is. The watch also syncs during the night, so a night only counts once its last part ends at 4:00 or later the next morning; a fragment that arrives at 2 a.m. waits for the rest of the night (since 1.0.31).
 
 Event data: `night`, `wake_time`, `sleep_hours`, `sleep_quality_pct`, `hrv_ms`, `hrv_status`, `resting_hr_bpm`, `readiness`.
 
@@ -75,11 +75,38 @@ actions:
 
 Fired after every successful AI daily insight run (see [[AI Insight]]). The event carries `headline`, `status`, `sections`, `advice`, `warning`, `manual` (true when it came from the button) and `labels` (section and status names in your Home Assistant language). The *AI Insight Report* blueprint below builds a ready notification from it; use `{{ title }}` and `{{ message }}` in its action.
 
+## React to a new weekly AI summary (the `suunto_app_ai_weekly_summary` event)
+
+Fired after every successful weekly AI summary (since 1.0.38, see [[AI Insight]]). Same fields as the daily event plus `week_start` and `for_date` (the week's last day); `labels.title` and `labels.advice` are the weekly ones ("AI weekly summary", "Next week"). The *AI Weekly Summary Report* blueprint builds a notification from it.
+
+---
+
+## Event entities  *(since 1.0.38)*
+
+Every event above is also an **event entity** on the Suunto device, so you can build an automation from the UI without typing an event type (*Entity > Workout > event fired*) and find each one in the logbook. The event data becomes the entity's attributes; the bus events are unchanged.
+
+| Event entity | Event types | Mirrors |
+|--------------|-------------|---------|
+| Workout | `new_workout` | `suunto_app_new_workout` |
+| Morning | `woke_up` | `suunto_app_woke_up` |
+| AI report (only with the AI on) | `daily_insight`, `weekly_summary` | `suunto_app_ai_insight`, `suunto_app_ai_weekly_summary` |
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.suunto_workout
+    not_from: unavailable
+actions:
+  - action: notify.persistent_notification
+    data:
+      message: "{{ state_attr('event.suunto_workout', 'activity') }} synced"
+```
+
 ---
 
 ## Blueprints
 
-Eight ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons for all eight are on [[Blueprints]].
+Nine ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons for all nine are on [[Blueprints]].
 
 | Blueprint | What it does |
 |-----------|--------------|
@@ -91,6 +118,7 @@ Eight ready-to-import blueprints ship in the repo under `blueprints/automation/s
 | After a Long Workout | Runs your action when a new workout at least as long as your threshold syncs in. |
 | Gear Service Reminder | Runs your action once when a tracked piece of gear reaches its service interval. |
 | AI Insight Report | On `suunto_app_ai_insight`: sends the daily AI review, short or full, for the sections and day statuses you pick. |
+| AI Weekly Summary Report | On `suunto_app_ai_weekly_summary`: sends the weekly AI review, short or full, with the plan for the next week. |
 
 ---
 

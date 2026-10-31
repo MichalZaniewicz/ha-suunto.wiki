@@ -30,7 +30,7 @@ Eight read-only tools. The model picks the ones it needs for a question.
 | `suunto_get_today` | Today's steps and active calories against your daily goals, total calories including the basal rate, the latest heart rate, yesterday's complete day, today's workouts, minutes recovering / active / inactive / stressed today and yesterday, and when the watch last synced. |
 | `suunto_get_totals` | Last 7 days, this month, this year and lifetime (lifetime also per sport), commutes with the fuel and money saved, and the distance on each piece of gear. |
 | `suunto_get_records` | All-time, yearly and monthly records, best efforts from 1K to the marathon, VO2max and fitness age. |
-| `suunto_get_insights` | Your personal patterns, aerobic decoupling of recent long workouts, sleep regularity, social jetlag, the daily brief and today's [[AI Insight]] if one was generated. |
+| `suunto_get_insights` | Your personal patterns, aerobic decoupling of recent long workouts, sleep regularity, social jetlag, the daily brief, today's [[AI Insight]] and the last weekly AI summary if they were generated ("How was my week?"). |
 
 ## Good to know
 
