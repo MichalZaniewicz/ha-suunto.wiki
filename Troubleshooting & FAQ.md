@@ -92,6 +92,10 @@ A known HACS-frontend issue unrelated to this integration; the icon shows fine o
 
 ---
 
+## System information
+
+Settings > System > Repairs > (three dots) > **System information** has a Suunto section (since 1.0.39): whether both Sports Tracker servers are reachable, how many accounts are loaded (a lapsed session shows here), whether the last daily and activity updates worked (with the error if not), when the watch last synced, the workouts in the 90-day window and whether the AI is set up. It holds no account name or e-mail, so you can paste it into an issue as it is.
+
 ## Diagnostics
 
 Settings → Devices & Services → the Suunto entry's **⋮ menu → Download diagnostics** gives a redacted JSON dump of the integration's current state (useful when reporting a bug). Email, session token and GPS start coordinates are stripped; everything else - including the raw 24/7 sleep export used to build the sleep and nap sensors - is included as-is.

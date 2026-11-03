@@ -1,6 +1,6 @@
 > **Suunto → Home Assistant** - bring your Suunto watch data (sleep, recovery, 24/7 activity, workouts, training load) into Home Assistant via the Suunto app's **Sports Tracker** backend. Email + password only. No Docker, no partner keys.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/MichalZaniewicz/ha-suunto) ![version](https://img.shields.io/badge/version-1.0.38-blue.svg)
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/MichalZaniewicz/ha-suunto) ![version](https://img.shields.io/badge/version-1.0.39-blue.svg)
 
 ```
 Suunto watch ──▶ Suunto app / Sports Tracker ──▶ Home Assistant
@@ -22,7 +22,8 @@ One **Suunto** device exposing:
 - **Ask Assist** - ask your voice assistant or the Assist chat "how did I sleep?", "can I train hard today?" or "how far did I ride this month?"; eight read-only tools answer from data already downloaded. See [[Ask Assist]].
 - **Gear tracking** - add a chain, tyres or shoes under Configure and each becomes its own distance sensor with a service interval. See [[Configuration]].
 - **Your actual watch model** on the device card itself (e.g. "Suunto 9 Peak Pro"), read from your most recent workout instead of a generic label.
-- **Four events** on the Home Assistant bus - `suunto_app_new_workout`, `suunto_app_woke_up`, `suunto_app_ai_insight` and `suunto_app_ai_weekly_summary` - also as **event entities** for the automation editor and the logbook, plus **nine ready-to-import automation blueprints**. A workout or a night that synced while Home Assistant was off is still announced after the restart. See [[Automations & Templates]] and [[Blueprints]].
+- **Four events** on the Home Assistant bus - `suunto_app_new_workout`, `suunto_app_woke_up`, `suunto_app_ai_insight` and `suunto_app_ai_weekly_summary` - also as **event entities** for the automation editor and the logbook, plus **eleven ready-to-import automation blueprints**. A workout or a night that synced while Home Assistant was off is still announced after the restart. See [[Automations & Templates]] and [[Blueprints]].
+- **Built into the automation editor** - Suunto's own triggers (new workout with sport, distance and commute filters, woke up, AI report ready) and conditions (recovering, workout today, readiness, training suggestion, last night's sleep), eight read-only actions that return data to scripts, readable logbook entries and a Suunto section on the System information page. See [[Automations & Templates]].
 - **19 long-term statistics** (`suunto_app:*`) - hourly heart-rate / steps / energy / recovery curves and daily sleep / readiness / fitness trends, **backfilled retroactively** when your watch syncs late.
 - **A workouts calendar** + a **recent-workouts** list - your whole training history, browsable.
 - **67 ready-made Lovelace cards** in the companion repo [Suunto Cards](https://github.com/MichalZaniewicz/ha-suunto-cards) - zero-config for one Suunto account. Each card auto-detects your Suunto device (zero YAML for the common case), themes with your Home Assistant theme automatically, and follows your HA language.
@@ -54,8 +55,8 @@ See the full breakdown in **[[Sensors]]**, **[[Derived Metrics]]**, **[[Long-ter
 | **[[Data & Units]]** | Backend fields, units and the gotchas (Hz, calories, centiseconds) |
 | **[[Architecture]]** | Backends, the two coordinators, auth pipeline, data flow |
 | **[[Dashboard Examples]]** | Copy-paste Lovelace YAML (gauges, charts, calendar, tables) |
-| **[[Blueprints]]** | The nine automation blueprints, with import buttons |
-| **[[Automations & Templates]]** | The four events and their event entities, the nine blueprints, example automations + template snippets |
+| **[[Blueprints]]** | The eleven automation blueprints, with import buttons |
+| **[[Automations & Templates]]** | Suunto triggers, conditions and actions, the four events and their event entities, the eleven blueprints, example automations + template snippets |
 | **[[Troubleshooting & FAQ]]** | Common issues and answers |
 | **[[Privacy & Disclaimer]]** | ToS, data handling, security model |
 | **[[Development & Releasing]]** | Repo layout, validation, release / beta workflow |

@@ -1,6 +1,76 @@
 Ideas and snippets for using the sensors in automations, template sensors and notifications. Adjust the `sensor.suunto_...` prefix to your device (see [[Sensors]]).
 
-> The integration is read-only - there are no actions/services to call. These examples *consume* its sensors and its event.
+> The integration only reads your Suunto data: nothing it offers changes anything in your Suunto account. These examples use its triggers, conditions, actions, sensors and events.
+
+---
+
+## Suunto triggers and conditions  *(since 1.0.39, Home Assistant 2025.12 or newer)*
+
+In the automation editor, **Add trigger** and **Add condition** list Suunto's own entries. Pick one and fill in the fields: no event names and no templates.
+
+| Trigger | Fields |
+|---------|--------|
+| **New workout** | Sport (one or more), minimum distance, minimum duration, commutes (include / only / exclude), only with a route record |
+| **Woke up** | Slept less than, slept more than, readiness below |
+| **AI report ready** | Daily insight, weekly summary, or either |
+
+| Condition | Fields |
+|-----------|--------|
+| **Recovering** | The recovery time of the last workout is still running |
+| **Workout today** | Optionally only some sports |
+| **Readiness** | Above and/or below a value; unknown readiness does not pass |
+| **Training suggestion** | One of rest / easy / moderate / hard |
+| **Last night's sleep** | Longer and/or shorter than; a night not synced yet does not pass |
+
+Each one has an optional **Account** field for setups with more than one Suunto account (empty = any account). The triggers listen to the bus events below, so the event data is in `trigger.data` (and, as with an event trigger, in `trigger.event.data`).
+
+In YAML:
+
+```yaml
+triggers:
+  - trigger: suunto_app.new_workout
+    options:
+      activity: [Cycling, Mountain biking]
+      min_distance_km: 20
+      commute: exclude
+conditions:
+  - condition: suunto_app.readiness
+    options:
+      above: 60
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        {{ trigger.data.activity }}: {{ (trigger.data.distance_meters / 1000) | round(1) }} km
+```
+
+## Actions that return data  *(since 1.0.39)*
+
+Eight read-only actions return the same answers Assist gets from its Suunto tools (see [[Ask Assist]]): `suunto_app.get_readiness`, `get_sleep`, `get_workouts`, `get_training_load`, `get_today`, `get_totals`, `get_records` and `get_insights`. Call them with `response_variable`. They use data already in Home Assistant: no request to Suunto, nothing changed. Dates and times are ISO 8601 in local time.
+
+| Action | Optional fields |
+|--------|-----------------|
+| `get_workouts` | `start_date`, `end_date`, `days` (default 7), `activity`, `limit` (default 20) |
+| `get_sleep` | `nights` (default 7) |
+| `get_training_load` | `weeks` (default 4) |
+| `get_totals` | `period`: `last_7_days`, `month`, `year`, `lifetime` or `gear` |
+| all of them | `config_entry_id` (one account; empty = every account) |
+
+```yaml
+- action: suunto_app.get_workouts
+  data:
+    days: 7
+    activity: Cycling
+  response_variable: rides
+- action: notify.notify
+  data:
+    message: >-
+      {{ rides.totals.workouts }} rides, {{ rides.totals.distance_km }} km this week
+```
+
+## Logbook and System information  *(since 1.0.39)*
+
+New workouts, wake-ups and AI reports appear in the logbook as one readable line in your server language, for example *new workout: Cycling, 32.4 km, 1:12 h, TSS 85*. Settings > System > Repairs > (three dots) > **System information** has a Suunto section; see [[Troubleshooting & FAQ]].
 
 ---
 
@@ -106,7 +176,7 @@ actions:
 
 ## Blueprints
 
-Nine ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons for all nine are on [[Blueprints]].
+Eleven ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons for all eleven are on [[Blueprints]].
 
 | Blueprint | What it does |
 |-----------|--------------|
@@ -119,6 +189,8 @@ Nine ready-to-import blueprints ship in the repo under `blueprints/automation/su
 | Gear Service Reminder | Runs your action once when a tracked piece of gear reaches its service interval. |
 | AI Insight Report | On `suunto_app_ai_insight`: sends the daily AI review, short or full, for the sections and day statuses you pick. |
 | AI Weekly Summary Report | On `suunto_app_ai_weekly_summary`: sends the weekly AI review, short or full, with the plan for the next week. |
+| Bedtime Reminder | Reminds you to go to bed in time for your sleep goal before the next alarm on your phone. |
+| Good Weather For A Workout | At the hour you pick: runs your action when the forecast for today or tomorrow and your readiness both say yes. |
 
 ---
 

@@ -1,4 +1,4 @@
-Nine ready-to-import automation blueprints ship in the repo under [`blueprints/automation/suunto_app/`](https://github.com/MichalZaniewicz/ha-suunto/tree/main/blueprints/automation/suunto_app). They wrap the events and sensors described in [[Automations & Templates]], so you don't have to write the YAML yourself - each just asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs.
+Eleven ready-to-import automation blueprints ship in the repo under [`blueprints/automation/suunto_app/`](https://github.com/MichalZaniewicz/ha-suunto/tree/main/blueprints/automation/suunto_app). They wrap the events and sensors described in [[Automations & Templates]], so you don't have to write the YAML yourself - each just asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs.
 
 Click a badge to open the import dialog in your own Home Assistant, or see [Import manually](#import-manually) at the bottom.
 
@@ -57,6 +57,19 @@ Sends the daily AI insight when it is generated: short (headline, section status
 Sends the weekly AI summary when it is generated: short (headline, section statuses, warning, plan for next week) or full, for the sections and week statuses you pick. Needs the AI turned on, see [[AI Insight]]. Since 1.0.38.
 
 [![Open your Home Assistant instance and show the blueprint import dialog with the ai-weekly-summary-report blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fai_weekly_summary_report.yaml)
+
+
+## [Bedtime Reminder](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/bedtime_reminder.yaml)
+
+Counts back from the next alarm on your phone (the Companion app's "Next alarm" sensor, Android) by your sleep goal plus the time you need to fall asleep, and runs your action a bit earlier so there is time to wind down: a notification, dimmed lights, or both. Your sleep goal from the Suunto app is the `goal_sleep_hours` attribute of the Basal metabolic rate sensor. Since 1.0.39.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the bedtime-reminder blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fbedtime_reminder.yaml)
+
+## [Good Weather For A Workout](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/good_weather_workout.yaml)
+
+At the hour you pick, checks a weather entity's forecast for today or tomorrow and runs your action when the temperature, the chance of rain and the wind are within your limits and your training suggestion and readiness agree. Readiness and the suggestion are today's values. Since 1.0.39.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the good-weather-workout blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fgood_weather_workout.yaml)
 
 ---
 
