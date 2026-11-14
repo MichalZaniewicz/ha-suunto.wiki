@@ -63,14 +63,17 @@ Login returns `{sessionkey, username, userKey}`:
 | `event.py` | event entities mirroring the bus events |
 | `icons.json` | every entity icon, with the state-dependent ones |
 | `calendar.py` | the workouts calendar entity |
-| `config_flow.py` | login + reauth + the options menu (intervals and fuel figures, AI insight, gear) |
+| `calendar_feed.py` / `calendar_sync.py` | the private `.ics` link and the `suunto_app.sync_calendar` action (1.0.40) |
+| `health.py` | per-stream success/failure record behind the "data not coming in" Repairs notice (1.0.40) |
+| `todo.py` / `image.py` / `route_image.py` | the Gear service to-do list and the last workout's route image (1.0.40) |
+| `config_flow.py` | login + reauth + the options menu (general settings, AI insight, gear) |
 | `const.py` | constants, look-back windows, `activityId` map |
 
 ---
 
 ## Platform / HA API notes
 
-- Platforms: `["sensor", "binary_sensor", "calendar", "button", "switch", "event"]`.
+- Platforms: `["sensor", "binary_sensor", "calendar", "button", "switch", "event", "todo", "image"]`.
 - Events found while Home Assistant is still starting are held and fired once it has started (`async_at_started`); what was announced, and anything held, is kept in the history Store.
 - Minimum HA: **2024.12.0**. Uses `entry.runtime_data` (2024.5+), `DataUpdateCoordinator(config_entry=...)` (2024.8+), modern reauth helpers (2024.8+), the `OptionsFlow` `config_entry` property (2024.11+), and PEP 695 `type` aliases (Py 3.12).
 - `manifest.json` declares `after_dependencies: ["recorder"]` for the statistics import.

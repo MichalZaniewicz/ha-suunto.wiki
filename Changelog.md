@@ -1,5 +1,74 @@
 Notable changes per release. Releases are published on GitHub (HACS reads them); beta pre-releases are tagged `X.Y.ZbN`. This mirrors `CHANGELOG.md` in the repo.
 
+## 1.0.40
+- **A notice when a Suunto data stream stops coming in.** Sleep, recovery,
+  workouts, the 24/7 activity and the other streams are fetched side by
+  side, and one failing used to go unnoticed: its sensors just kept their
+  last values. Each stream's successes and failures are now recorded; one
+  failing nonstop for 6 hours raises a Settings > Repairs notice naming it,
+  with the last error and the last success, and the notice goes away by
+  itself after the next success. Settings > System > Repairs > System
+  information lists the streams with errors.
+- **Fuller diagnostics.** The downloaded diagnostics now also hold the
+  integration and Home Assistant versions, the settings, how each
+  coordinator and each data stream is doing, the open Repairs notices, the
+  stored history and the state of the AI runners. Everything personal is
+  redacted, now including the calendar link's secret and your own notes for
+  the AI.
+- **Copy workouts to a calendar.** New action `suunto_app.sync_calendar`:
+  copies your workouts into a calendar of your choice (Google Calendar, a
+  Local Calendar) and keeps the copies in step: a workout edited or deleted
+  in the Suunto app is updated or removed there too, and events added by
+  hand are never touched. Options: the last `days` (30), only some
+  `sports`, a title `prefix`, `dry_run`. New blueprint **Copy Workouts To
+  A Calendar** runs it after every new workout and once a day (12
+  blueprints).
+- **Gear service as a to-do list.** A Gear service list with one item per
+  piece of gear under Configure > Gear: "to do" once its service interval
+  is reached, with the distance against the interval. Ticking it off is the
+  same as Configure > Gear service: the counter starts again from 0 km.
+- **The last workout's route as an image.** A new image entity draws the
+  route of the last workout, coloured by speed, with the start and the
+  finish, for a notification or a picture card. Drawn from the track the
+  integration already has; empty after an indoor workout.
+- **Sport colours.** Every sport gets its own colour, the same in every
+  companion card (from ha-suunto-cards 0.25.0): the Lifetime by sport
+  sensor's new `sport_palette` gives each sport a slot 1-12 of the cards'
+  palette, assigned once (most workouts first) and kept, so a sport no
+  longer changes colour when another one overtakes it this week. Your own
+  colours go under Configure -> General settings -> Sport colours, one
+  "Cycling: #2e7e9e" a line (`sport_colors`); a line that matches no sport
+  is listed in `sport_colors_unmatched` and in a Repairs notice.
+- **Recent workouts carry PTE and route achievements.** Each entry of the
+  Recent workouts sensor's `workouts` gained `pte`, `achievements` (raw, as
+  Suunto sends them) and `route_ranking`, for the new What's New card.
+- **Configure: "Intervals and fuel figures" is now "General settings"**, as
+  it also holds the calendar link and the sport colours.
+- **Calendar link for others.** A new option under Configure -> General
+  settings, off by default: a private `.ics` link to the workouts calendar (the last
+  90 days) for a coach or a partner to subscribe to on their phone or in
+  Google Calendar, without a Home Assistant account. The link is in a new
+  diagnostic sensor, Calendar link. Anyone with the link sees the workouts
+  (sport, distance, duration, heart rate, TSS, PTE), never the route, the
+  start position, the sleep or the readiness. Turning the option off and
+  on again gives a new link and the old one stops working. The feed is
+  built from the workouts the integration already has, so a phone checking
+  it never makes the integration ask Suunto for more.
+- **Ukrainian, Russian, Finnish, Swedish, Danish, Norwegian (Bokmål) and
+  Czech** (15 languages now). Entity names, Configure, actions, triggers
+  and conditions, repairs, logbook lines, the daily brief, personal
+  insights and the labels of the AI reports; the AI language option lists
+  them all.
+- **Fixed: a second weekly AI summary after changing its day or hour.**
+  Moving the weekly summary under Configure after this week's summary had
+  gone out sent another one at the new time. A scheduled summary now
+  counts as done for six days.
+- **Fixed: events found at startup could be missed on Home Assistant
+  before 2026.7.** A workout or a wake-up that synced while Home Assistant
+  was starting is held until the start has finished; it now goes out five
+  seconds after that, because older versions arm automation triggers only
+  then.
+
 ## 1.0.39
 - **Suunto triggers and conditions in the automation editor.** Add trigger
   and Add condition now list Suunto's own entries, with fields instead of

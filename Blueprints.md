@@ -1,4 +1,4 @@
-Eleven ready-to-import automation blueprints ship in the repo under [`blueprints/automation/suunto_app/`](https://github.com/MichalZaniewicz/ha-suunto/tree/main/blueprints/automation/suunto_app). They wrap the events and sensors described in [[Automations & Templates]], so you don't have to write the YAML yourself - each just asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs.
+Twelve ready-to-import automation blueprints ship in the repo under [`blueprints/automation/suunto_app/`](https://github.com/MichalZaniewicz/ha-suunto/tree/main/blueprints/automation/suunto_app). They wrap the events and sensors described in [[Automations & Templates]], so you don't have to write the YAML yourself - each just asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs.
 
 Click a badge to open the import dialog in your own Home Assistant, or see [Import manually](#import-manually) at the bottom.
 
@@ -70,6 +70,12 @@ Counts back from the next alarm on your phone (the Companion app's "Next alarm" 
 At the hour you pick, checks a weather entity's forecast for today or tomorrow and runs your action when the temperature, the chance of rain and the wind are within your limits and your training suggestion and readiness agree. Readiness and the suggestion are today's values. Since 1.0.39.
 
 [![Open your Home Assistant instance and show the blueprint import dialog with the good-weather-workout blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fgood_weather_workout.yaml)
+
+## [Copy Workouts To A Calendar](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/copy_workouts_to_calendar.yaml)
+
+Copies your workouts into a calendar of your choice (Google Calendar, a Local Calendar) with the `suunto_app.sync_calendar` action, after every new workout and once a day at the time you pick (default 03:00), which also picks up a workout edited or deleted in the Suunto app. Inputs: the calendar, an optional account, the days to keep in step (default 30, at most 90), only some sports, and a title prefix. Only copies made by this action are ever changed or removed; events you added by hand stay. Needs a calendar that allows adding events. Details in [[Workouts Calendar & Recent]]. Since 1.0.40.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the copy-workouts-to-calendar blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fcopy_workouts_to_calendar.yaml)
 
 ---
 

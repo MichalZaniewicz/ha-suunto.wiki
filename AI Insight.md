@@ -29,7 +29,7 @@ You need Home Assistant **2025.8 or newer**.
 
 ## Language
 
-**Configure -> AI** has a *Language* choice (since 1.0.38): **Automatic** or one of English, Polish, German, French, Spanish, Italian, Dutch and Portuguese. Automatic follows Home Assistant's **server** language (Settings > System > General), not the language of your user profile, so an English server writes in English even if your profile is set to Polish: pick the language here instead. The labels in the events (and so in the report blueprints) follow it too.
+**Configure -> AI** has a *Language* choice (since 1.0.38): **Automatic** or one of English, Polish, German, French, Spanish, Italian, Dutch and Portuguese, and since 1.0.40 also Ukrainian, Russian, Finnish, Swedish, Danish, Norwegian Bokmål and Czech. Automatic follows Home Assistant's **server** language (Settings > System > General), not the language of your user profile, so an English server writes in English even if your profile is set to Polish: pick the language here instead. The labels in the events (and so in the report blueprints) follow it too.
 
 ## Weekly summary  *(since 1.0.38)*
 

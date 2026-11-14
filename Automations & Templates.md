@@ -68,6 +68,49 @@ Eight read-only actions return the same answers Assist gets from its Suunto tool
       {{ rides.totals.workouts }} rides, {{ rides.totals.distance_km }} km this week
 ```
 
+## Copy workouts to a calendar (`suunto_app.sync_calendar`)  *(since 1.0.40)*
+
+Copies your workouts into a calendar of your choice (Google Calendar, a Local Calendar) and keeps the copies in step: a workout edited or deleted in the Suunto app is updated or removed there too. This is the one action that writes anything, and only to the calendar you name; nothing changes in your Suunto account, and nothing is fetched from Suunto.
+
+| Field | Notes |
+|-------|-------|
+| `calendar` | Required. The calendar to copy into; it must allow adding events. |
+| `days` | How many recent days to keep in step (default 30, at most 90). |
+| `sports` | Only these sports, comma-separated as the cards show them, e.g. `Cycling, Running`. Empty copies every sport. |
+| `prefix` | Put in front of every copied title, e.g. an emoji or a name. |
+| `dry_run` | Only report what would change, without changing anything. |
+| `config_entry_id` | One account; empty = every account. |
+
+Each copy carries a tag like `[suunto-sync:3f9a1c:<workout id>]` at the end of its description. Only events with this account's tag are ever updated or deleted: events added by hand, or another account's copies, are never touched, so two accounts can share one calendar. Copies older than the `days` window are left alone. A calendar that cannot update events (Google Calendar) gets the old copy deleted and a new one added instead.
+
+```yaml
+- action: suunto_app.sync_calendar
+  data:
+    calendar: calendar.training
+    days: 30
+    sports: Cycling, Running
+    prefix: "Suunto:"
+  response_variable: copied
+- action: notify.notify
+  data:
+    message: >-
+      {{ copied.created }} added, {{ copied.updated }} updated,
+      {{ copied.deleted }} removed
+```
+
+The response (optional) has:
+
+| Key | Meaning |
+|-----|---------|
+| `account` | The Suunto account. |
+| `workouts` | Workouts in the window that should be in the calendar. |
+| `created`, `updated`, `deleted`, `unchanged` | What happened to the copies. |
+| `not_removable` | Copies that should go but the calendar does not allow deleting. |
+| `errors` | Changes the calendar refused (also logged as a warning). |
+| `planned` | With `dry_run` only: the changes it would make, each `action` (create / update / delete) and `summary`. |
+
+With more than one account and no `config_entry_id`, the response is `accounts`: a list with one such entry per account. The *Copy Workouts To A Calendar* blueprint runs this after every new workout and once a day, see [[Blueprints]].
+
 ## Logbook and System information  *(since 1.0.39)*
 
 New workouts, wake-ups and AI reports appear in the logbook as one readable line in your server language, for example *new workout: Cycling, 32.4 km, 1:12 h, TSS 85*. Settings > System > Repairs > (three dots) > **System information** has a Suunto section; see [[Troubleshooting & FAQ]].
@@ -118,6 +161,21 @@ conditions:
 ```
 
 > **It will not spam you, and it will not miss one.** The very first poll after installing only takes stock of the workouts that already exist, a failed fetch is not mistaken for an empty account, and a workout that surfaces more than a week after it happened is recorded silently. Since 1.0.38 the integration remembers what it has announced across restarts, so a workout that synced while Home Assistant was off still fires after the restart; events found while Home Assistant is still starting wait until it has started (automations armed) and then fire in order.
+
+### Add the route to the notification  *(since 1.0.40)*
+
+The *Last workout route* image entity draws the last workout's route, coloured by speed. Its `entity_picture` attribute is a `/api/image_proxy/<entity_id>` address, which the Companion app can show in a notification. After an indoor workout the image is empty (`has_route` attribute is `false`). The event fires just before the entities take the new workout, hence the short delay below.
+
+```yaml
+actions:
+  - delay: "00:00:05"  # the event fires just before the entities update
+  - action: notify.mobile_app_your_phone
+    data:
+      title: "{{ trigger.event.data.activity }} logged"
+      message: "{{ (trigger.event.data.distance_meters | float(0) / 1000) | round(1) }} km"
+      data:
+        image: /api/image_proxy/image.suunto_last_workout_route
+```
 
 ---
 
@@ -176,7 +234,7 @@ actions:
 
 ## Blueprints
 
-Eleven ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons for all eleven are on [[Blueprints]].
+Twelve ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons for all twelve are on [[Blueprints]].
 
 | Blueprint | What it does |
 |-----------|--------------|
@@ -191,6 +249,7 @@ Eleven ready-to-import blueprints ship in the repo under `blueprints/automation/
 | AI Weekly Summary Report | On `suunto_app_ai_weekly_summary`: sends the weekly AI review, short or full, with the plan for the next week. |
 | Bedtime Reminder | Reminds you to go to bed in time for your sleep goal before the next alarm on your phone. |
 | Good Weather For A Workout | At the hour you pick: runs your action when the forecast for today or tomorrow and your readiness both say yes. |
+| Copy Workouts To A Calendar | After every new workout and once a day: copies your workouts into a calendar you pick with `suunto_app.sync_calendar`. |
 
 ---
 
@@ -294,7 +353,7 @@ template:
 
 ```jinja
 {% for w in state_attr('sensor.suunto_workouts_recent', 'workouts') %}
-{{ w.activity }} - {{ (w.distance_meters / 1000) | round(1) }} km
+{{ w.activity }} - {{ w.distance_km or 0 }} km
 {% endfor %}
 ```
 

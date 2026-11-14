@@ -42,6 +42,12 @@ They are **external statistics**, not entities - find them in a **Statistics Gra
 **Settings > Repairs says "Suunto watch has not synced".**
 No new data has come from your watch for 24 hours, so every sensor still shows the old numbers. Open the Suunto app on your phone with Bluetooth on to sync the watch; the notice clears itself on the next update after that (1.0.37+). The *Last watch sync* sensor shows when data last arrived.
 
+**Settings > Repairs says "Suunto data not coming in: ..."** *(1.0.40+)*
+Sleep, recovery, workouts, the 24/7 activity, the lifetime totals, the profile and the workout details are fetched side by side, and one failing does not stop the others: its sensors just keep their last values. When one stream has failed nonstop for 6 hours, this notice names it, with the time it started failing, the last success and the last error. It is usually a short outage at Suunto, and the notice **disappears by itself** after the next successful update of that stream. If it stays for days, download the diagnostics (below) and open an issue.
+
+**Settings > Repairs says "Suunto sport colours: some lines match no sport".** *(1.0.40+)*
+A line under Configure > General settings > Sport colours names no sport the integration knows (or has no colon or no colour). The notice lists the lines and the known sports; write the name as the cards show it. It goes away once every line matches. See [[Configuration]].
+
 **A late watch sync - will the missed hours show up?**
 Yes, if the sync lands within the **~5-day backfill window**. Older than that won't backfill. See [[Long-term Statistics]].
 
@@ -94,11 +100,22 @@ A known HACS-frontend issue unrelated to this integration; the icon shows fine o
 
 ## System information
 
-Settings > System > Repairs > (three dots) > **System information** has a Suunto section (since 1.0.39): whether both Sports Tracker servers are reachable, how many accounts are loaded (a lapsed session shows here), whether the last daily and activity updates worked (with the error if not), when the watch last synced, the workouts in the 90-day window and whether the AI is set up. It holds no account name or e-mail, so you can paste it into an issue as it is.
+Settings > System > Repairs > (three dots) > **System information** has a Suunto section (since 1.0.39): whether both Sports Tracker servers are reachable, how many accounts are loaded (a lapsed session shows here), whether the last daily and activity updates worked (with the error if not), when the watch last synced, the workouts in the 90-day window, whether the AI is set up and, since 1.0.40, **Data streams with errors** (the streams whose latest fetch failed, e.g. `sleep`, or `none`). It holds no account name or e-mail, so you can paste it into an issue as it is.
 
 ## Diagnostics
 
-Settings → Devices & Services → the Suunto entry's **⋮ menu → Download diagnostics** gives a redacted JSON dump of the integration's current state (useful when reporting a bug). Email, session token and GPS start coordinates are stripped; everything else - including the raw 24/7 sleep export used to build the sleep and nap sensors - is included as-is.
+Settings → Devices & Services → the Suunto entry's **⋮ menu → Download diagnostics** gives a redacted JSON dump of the integration's current state (useful when reporting a bug). Since 1.0.40 it holds:
+
+- the integration and Home Assistant versions;
+- your settings (the options under Configure);
+- how each coordinator is doing (last update worked or not, interval, last error);
+- each data stream's successes and failures since Home Assistant started, with the last success, the last failure and the last error;
+- the open Repairs notices of the integration;
+- the stored history (when the last deep scan ran, how many workouts were already announced, events held at startup, the sport palette);
+- the state of the AI runners (entity, on/off, last error, last run), without the AI's text;
+- the data the sensors are built from, including the raw 24/7 sleep export used to build the sleep and nap sensors.
+
+Redacted: the e-mail, the session token, the calendar link's secret, your own notes for the AI, the GPS start coordinates and body data (weight, height, age).
 
 ---
 

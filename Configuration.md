@@ -21,11 +21,11 @@ The integration logs in **once**, exchanges your password for a **session token*
 
 ## Options
 
-Press **Configure** on the integration. Since 1.0.29 it opens a small menu: **Intervals and fuel figures**, **AI daily insight and weekly summary** (since 1.0.30, the weekly summary and the AI language since 1.0.38, see [[AI Insight]]), **Add gear to track**, and (once you have gear) **Mark gear as serviced** and **Remove gear**.
+Press **Configure** on the integration. Since 1.0.29 it opens a small menu: **General settings** (called *Intervals and fuel figures* before 1.0.40), **AI daily insight and weekly summary** (since 1.0.30, the weekly summary and the AI language since 1.0.38, see [[AI Insight]]), **Add gear to track**, and (once you have gear) **Mark gear as serviced** and **Remove gear**.
 
 ### Poll intervals
 
-Under *Intervals and fuel figures* you set two independent refresh cadences. They are split deliberately: live values should be fresh, but re-fetching ~90 days of history every few minutes would be wasteful (and hard on an unofficial API).
+Under *General settings* you set two independent refresh cadences. They are split deliberately: live values should be fresh, but re-fetching ~90 days of history every few minutes would be wasteful (and hard on an unofficial API).
 
 | Option | Default | Min | Max | Feeds |
 |--------|---------|-----|-----|-------|
@@ -43,11 +43,37 @@ The same screen holds two numbers used only for the commute sensors' savings:
 | **Car fuel consumption** | 7 l/100 km | The fuel your car would have burned on the commuted distance. |
 | **Fuel price per litre** | 6.5 | The money saved, in your own currency. |
 
+### Calendar link for others  *(since 1.0.40)*
+
+Off by default. When you turn it on, the integration makes a private `.ics` link to the workouts calendar (the last 90 days) that a coach or a partner can subscribe to on their phone or in Google Calendar, without a Home Assistant account. The link shows up in a new diagnostic sensor, **Calendar link**, which exists only while the option is on.
+
+- **What it shares:** each workout's sport, distance, duration, heart rate, TSS and PTE, the same text as the workouts calendar entity.
+- **What it never shares:** the route, the start position, the sleep, the readiness or anything else.
+- The link itself is the key (there is no login), so share it only with people you trust. Turning the option **off and on again gives a new link** and the old one stops working.
+- The feed is built from the workouts the integration already has, so a phone checking it never makes the integration ask Suunto for more.
+- The link uses Home Assistant's external URL when one is set (Settings > System > Network); without one it falls back to the internal address, which only works inside your home network.
+
+More in [[Workouts Calendar & Recent]].
+
+### Sport colours  *(since 1.0.40)*
+
+Every sport already has its own colour, the same in every companion card (from Suunto Cards 0.25.0): each sport gets a slot 1-12 of the cards' palette once, most workouts first, and keeps it, so a sport does not change colour when another one overtakes it. To pick your own, write one sport a line in **Sport colours**:
+
+```
+Cycling: #2e7e9e
+Running: orange
+```
+
+- Write the sport's name as the cards show it (upper or lower case does not matter), then a colon and a colour. The colour is passed to the cards as written, so any CSS colour works.
+- Empty means automatic colours.
+- A line that matches no sport, or has no colon or no colour, is listed in the *Lifetime by activity* sensor's `sport_colors_unmatched` attribute and in a Settings > Repairs notice ("Suunto sport colours: some lines match no sport") that names the known sports. The notice goes away once every line matches.
+
 ### Gear tracking
 
 **Add gear to track** asks for a name, the sport it wears with (e.g. Cycling for a chain), the distance it already has, and a service interval (0 for none). Each piece of gear becomes its own distance sensor that counts every kilometre of that sport from then on - no history scan, it uses the per-sport lifetime totals already fetched.
 
 - **Mark gear as serviced** resets it to 0 km.
+- A **Gear service** to-do list (since 1.0.40, only while some gear is set up) has one item per piece of gear: *to do* once its service interval is reached, with the distance against the interval. Ticking a due item off is the same as **Mark gear as serviced**. Items cannot be added, renamed or deleted there; the list mirrors this menu.
 - **Remove gear** deletes it and its sensor.
 - It counts **all** distance of the chosen sport, so it cannot tell two bikes apart.
 - The *Gear Service Reminder* blueprint notifies you when the interval is reached - see [[Automations & Templates]].

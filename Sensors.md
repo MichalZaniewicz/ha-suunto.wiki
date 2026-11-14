@@ -2,7 +2,7 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 
 > **Entity IDs:** Home Assistant builds `entity_id` from your **device name** + the sensor name. If your device is named `Suunto`, the readiness sensor is `sensor.suunto_readiness`; if you renamed the device, the prefix changes (the unique IDs are stable, so renaming the device doesn't break automations that use `entity_id` only if you update them). Examples below use the `sensor.suunto_...` prefix.
 
-> **Entity names follow your Home Assistant language** automatically - English, Polish, German, Portuguese, French, Spanish, Italian and Dutch are built in. Anything else falls back to English. (Display names only; `entity_id`s never change with your language.)
+> **Entity names follow your Home Assistant language** automatically - English, Polish, German, Portuguese, French, Spanish, Italian, Dutch, Ukrainian, Russian, Finnish, Swedish, Danish, Norwegian Bokmål and Czech are built in (15 languages since 1.0.40). Anything else falls back to English. (Display names only; `entity_id`s never change with your language.)
 
 > **`unknown` values are normal for some sensors** - depending on your watch model and what has synced. E.g. light/REM sleep, SpO₂ or HRV may be absent. See [[Troubleshooting & FAQ]].
 
@@ -133,7 +133,7 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 | Lifetime energy | `sensor.suunto_lifetime_energy` | kcal | `total_increasing`. |
 | Lifetime workouts | `sensor.suunto_lifetime_workouts` | workouts | `total_increasing`. |
 | Lifetime active days | `sensor.suunto_lifetime_days` | d | `total_increasing`. |
-| Lifetime by activity | `sensor.suunto_lifetime_by_activity` | - | State = number of sports; the per-sport totals (distance/time/count/energy) ride in the `activities` attribute. See [[Dashboard Examples]]. |
+| Lifetime by activity | `sensor.suunto_lifetime_by_activity` | - | State = number of sports; the per-sport totals (distance/time/count/energy) ride in the `activities` attribute. See [[Dashboard Examples]]. Since 1.0.40 it also carries the sport colours for the companion cards: `sport_palette` (each sport's slot 1-12 of the cards' palette, assigned once, most workouts first, and kept), `sport_colors` (your own colours from Configure, by sport) and `sport_colors_unmatched` (the lines of that option that match no sport). See [[Configuration]]. |
 
 ---
 
@@ -187,6 +187,8 @@ One distance sensor per piece of gear you add under **Configure -> Add gear to t
 
 > It counts **all** distance of the chosen sport, so it suits one bike or one pair of shoes per sport.
 
+The gear also appears in the **Gear service** to-do list, see below.
+
 ---
 
 ## Weekly volume & counts  *(Source: History)*
@@ -198,7 +200,7 @@ One distance sensor per piece of gear you add under **Configure -> Add gear to t
 | Steps (7 days) | `sensor.suunto_weekly_steps` | steps | Rolling 7-day step total, read back from the hourly step statistics. |
 | Workouts (7 days) | `sensor.suunto_workouts_7d` | workouts | |
 | Workouts (30 days) | `sensor.suunto_workouts_30d` | workouts | Explicitly filtered to 30 days. |
-| Recent workouts | `sensor.suunto_workouts_recent` | workouts | State = count; the **last 60 sessions ride in the `workouts` attribute** for a table card. See [[Workouts Calendar & Recent]]. |
+| Recent workouts | `sensor.suunto_workouts_recent` | workouts | State = count; the **last 60 sessions ride in the `workouts` attribute** for a table card. Since 1.0.40 each entry also has `pte`, `achievements` (a list of plain strings such as "Fastest time on this route", `null` when there are none) and `route_ranking`. See [[Workouts Calendar & Recent]]. |
 
 ---
 
@@ -292,6 +294,24 @@ Icons come from the integration's `icons.json`, and some change with the state: 
 ## Sync now button  *(since 1.0.32)*
 
 **Not** part of the sensor count. Pressing it fetches everything from Suunto right away (activity, sleep, recovery, workouts and stats) instead of waiting for the next poll, using the stored session, so there is no new login and no login email. It cannot reach the watch itself: sync the watch with the Suunto app first, then press it. If the full night comes in with it, the `suunto_app_woke_up` event and the AI insight follow as usual. A press while a sync is still running is ignored; a failed sync shows an error.
+
+---
+
+## Last workout route (image)  *(since 1.0.40)*
+
+**Not** part of the sensor count. An `image` entity, *Last workout route* (e.g. `image.suunto_last_workout_route`), that draws the route of the last workout as a line coloured by speed (slow to fast), with a dot at the start and the finish, on a plain dark background (no map). Drawn from the GPS track the integration already has, so no request goes to Suunto, and redrawn only when the last workout changes. Empty after an indoor workout. Attributes: `activity`, `has_route`. Use it in a picture card or a notification (its `entity_picture` is a `/api/image_proxy/<entity_id>` address), see [[Automations & Templates]].
+
+---
+
+## Gear service (to-do list)  *(since 1.0.40)*
+
+**Not** part of the sensor count. A `todo` entity, *Gear service*, that exists only while some gear is set up under Configure. One item per piece of gear: *to do* once its service interval is reached, done otherwise, with the distance against the interval (e.g. `1 450 / 1 500 km`) and the sport in the description. Ticking a *to do* item off is the same as **Configure > Mark gear as serviced**: the counter starts again from 0 km. Items cannot be added, renamed or deleted here; the list mirrors the gear under Configure. See [[Configuration]].
+
+---
+
+## Calendar link (diagnostic sensor)  *(since 1.0.40)*
+
+**Not** part of the sensor count. Exists only while **Calendar link for others** is on under Configure > General settings. Its state is the private `.ics` link to the workouts calendar (the last 90 days) for a coach or a partner to subscribe to. Anyone with the link sees the workouts, never the route, the start position, the sleep or the readiness. See [[Configuration]] and [[Workouts Calendar & Recent]].
 
 ---
 
