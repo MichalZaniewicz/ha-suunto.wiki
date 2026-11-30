@@ -224,7 +224,7 @@ Full formulas in **[[Derived Metrics]]**.
 | Sensor | Entity (example) | Unit | Notes |
 |--------|------------------|------|-------|
 | Readiness | `sensor.suunto_readiness` | % (0-100) | Heuristic blend of sleep, HRV, resting HR, recovery balance. **Not** an official Suunto metric. Attributes `sleep_night` / `sleep_stale` show which night it used. |
-| Daily brief | `sensor.suunto_daily_brief` | - | One sentence for today in your Home Assistant language, built from sleep, HRV, readiness, form and the training suggestion - e.g. "Slept 8.0 h, HRV above your norm, readiness 76, form +27: a good day for a hard session." While last night has not synced it says so ("No sleep data from last night") instead of quoting an older night, and leaves out the HRV status. Put it on a dashboard or have a speaker read it. |
+| Daily brief | `sensor.suunto_daily_brief` | - | One sentence for today in your Home Assistant language, built from sleep, HRV, readiness, form and the training suggestion - e.g. "Slept 8.0 h, HRV above your norm, readiness 76, form +27: a good day for a hard session." While last night has not synced it says so ("No sleep data for last night") instead of quoting an older night, and leaves out the HRV status. Put it on a dashboard or have a speaker read it. |
 | HRV baseline | `sensor.suunto_hrv_baseline` | ms | Mean over the sleep-night HRV series. |
 | HRV status | `sensor.suunto_hrv_status` | enum | `low` / `balanced` / `high` vs +/-1 SD. |
 | Resting heart rate | `sensor.suunto_resting_hr` | bpm | |
