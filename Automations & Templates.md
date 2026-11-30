@@ -20,7 +20,7 @@ In the automation editor, **Add trigger** and **Add condition** list Suunto's ow
 | **Workout today** | Optionally only some sports |
 | **Readiness** | Above and/or below a value; unknown readiness does not pass |
 | **Training suggestion** | One of rest / easy / moderate / hard |
-| **Last night's sleep** | Longer and/or shorter than; a night not synced yet does not pass |
+| **Last night's sleep** | Longer and/or shorter than; a night not synced yet does not pass, and neither does the night before it (1.0.42+) |
 
 Each one has an optional **Account** field for setups with more than one Suunto account (empty = any account). The triggers listen to the bus events below, so the event data is in `trigger.data` (and, as with an event trigger, in `trigger.event.data`).
 

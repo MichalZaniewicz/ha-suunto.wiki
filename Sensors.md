@@ -27,7 +27,7 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 | Wake-up time | `sensor.suunto_wake_time` | timestamp | End of the last sleep fragment (derived - the API has no explicit wake field). |
 | Nap duration | `sensor.suunto_nap_duration` | min | Most recent day's total nap time. Naps (`isNap: true`) are grouped by **plain calendar date** (not the noon-to-noon key nights use) and deliberately excluded from `sleep_duration` and the other night sensors, so a nap never inflates a night's numbers. `nap_count` and `date` attributes show how stale the value is - naps are irregular, so it can be several days old. |
 
-> **Stale nights (1.0.28+).** *Sleep duration* carries `night` (the date the night began) and `stale` attributes. If last night's sleep has not arrived by noon (watch not worn, wrong watch clock, not synced), the sleep sensors keep showing the newest night they have with `stale: true`, and Readiness stops using it - see [[Derived Metrics]].
+> **Stale nights (1.0.28+).** *Sleep duration* carries `night` (the date the night began) and `stale` attributes. While last night's sleep has not arrived (watch not worn, wrong watch clock, not synced), the sleep sensors keep showing the newest night they have with `stale: true`. Since 1.0.42 `stale` turns true as soon as the shown night is not last night (the day turns over at 4:00), not only after noon; the daily brief, the AI insight, Assist and the *Last night's sleep* condition use the same test. Readiness keeps the night before until noon and only then stops using it - see [[Derived Metrics]].
 
 > A night is returned by the API in **multiple fragments** (one per wake). The integration groups them with a **noon-to-noon key** and sums durations / duration-weights the rates, matching what the Suunto app shows. See **[[Data & Units]]**.
 
@@ -224,7 +224,7 @@ Full formulas in **[[Derived Metrics]]**.
 | Sensor | Entity (example) | Unit | Notes |
 |--------|------------------|------|-------|
 | Readiness | `sensor.suunto_readiness` | % (0-100) | Heuristic blend of sleep, HRV, resting HR, recovery balance. **Not** an official Suunto metric. Attributes `sleep_night` / `sleep_stale` show which night it used. |
-| Daily brief | `sensor.suunto_daily_brief` | - | One sentence for today in your Home Assistant language, built from sleep, HRV, readiness, form and the training suggestion - e.g. "Slept 8.0 h, HRV above your norm, readiness 76, form +27: a good day for a hard session." Put it on a dashboard or have a speaker read it. |
+| Daily brief | `sensor.suunto_daily_brief` | - | One sentence for today in your Home Assistant language, built from sleep, HRV, readiness, form and the training suggestion - e.g. "Slept 8.0 h, HRV above your norm, readiness 76, form +27: a good day for a hard session." While last night has not synced it says so ("No sleep data from last night") instead of quoting an older night, and leaves out the HRV status. Put it on a dashboard or have a speaker read it. |
 | HRV baseline | `sensor.suunto_hrv_baseline` | ms | Mean over the sleep-night HRV series. |
 | HRV status | `sensor.suunto_hrv_status` | enum | `low` / `balanced` / `high` vs +/-1 SD. |
 | Resting heart rate | `sensor.suunto_resting_hr` | bpm | |

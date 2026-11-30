@@ -65,7 +65,7 @@ The final score is the **weighted average of whichever components are available*
 
 > For nights older than the recovery look-back window, the recovery-balance component is missing and the remaining weights renormalise - so a backfilled Readiness trend (in [[Long-term Statistics]]) for old nights is built from sleep + HRV + RHR only.
 
-> **Stale nights (1.0.28+).** A night counts as "last night" until noon of the day after it ended. If the next night has not arrived by then, Readiness drops the sleep, HRV and resting-HR components and is scored on recovery balance alone, and *Unusual recovery* reads `unknown`. The `sleep_stale` attribute says when this is happening.
+> **Stale nights (1.0.28+).** A night counts as "last night" until noon of the day after it ended. If the next night has not arrived by then, Readiness drops the sleep, HRV and resting-HR components and is scored on recovery balance alone, and *Unusual recovery* reads `unknown`. The `sleep_stale` attribute says when this is happening. This noon grace period is for readiness only, so it does not jump on a late-morning sync; everything that tells you about "last night" (the sleep sensors' `stale`, the brief, the AI insight, Assist) treats the night before last as missing right away (1.0.42+).
 
 ---
 
