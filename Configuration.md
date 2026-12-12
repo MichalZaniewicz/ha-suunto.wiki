@@ -32,6 +32,8 @@ Under *General settings* you set two independent refresh cadences. They are spli
 | **Live data interval** | 15 min | 5 | 120 | Current heart rate, daily steps, daily energy (the *fast* coordinator). |
 | **History interval** | 60 min | 15 | 1440 | Sleep, recovery, workouts, training load, baselines, **and** the hourly long-term statistics (the *daily* coordinator). |
 
+> **Fewer requests (1.0.43+).** The hourly cycle fetches only the last 7 days of workouts; the whole 90-day window comes every 6 hours, after a start and when you press **Sync now**. The lifetime totals are fetched when a new workout arrives, otherwise every 6 hours. Between 23:00 and 4:00 the live poll runs at most once an hour and the history poll at most every 3 hours; the first poll after midnight always runs, and **Sync now** always fetches. **Download diagnostics** shows how many requests went to Suunto since the start, per endpoint, with an estimate per day.
+
 > Keep the **History interval** modest. Hourly is plenty - the statistics backfill means a late watch sync is still captured retroactively, so a faster poll buys you almost nothing while hammering a private API. See **[[Architecture]]** for why there are two coordinators.
 
 ### Fuel figures (commute savings)

@@ -47,7 +47,7 @@ Every sensor exposed by the integration. All live under one **Suunto** device. T
 
 | Sensor | Entity (example) | Unit | Notes |
 |--------|------------------|------|-------|
-| Last watch sync | `sensor.suunto_last_sync` | timestamp | The newest moment any stream has data for (10-minute activity, 30-minute stress, sleep fragment ends, workout ends), i.e. roughly when the watch last synced (1.0.37+). Attributes: `hours_ago`, `stale` (over 24 hours). While it is stale, a notice "Suunto watch has not synced" appears in **Settings > Repairs**; it clears itself after the next sync. Sleep and stress data can arrive a few hours after the steps: Suunto processes them later. |
+| Last watch sync | `sensor.suunto_last_sync` | timestamp | The newest moment any stream has data for (10-minute activity, 30-minute stress, sleep fragment ends, workout ends), i.e. roughly when the watch last synced (1.0.37+). Listed under **Diagnostic** on the device page (1.0.43+). Attributes: `hours_ago`, `stale` (over 24 hours). While it is stale, a notice "Suunto watch has not synced" appears in **Settings > Repairs**; it clears itself after the next sync. Sleep and stress data can arrive a few hours after the steps: Suunto processes them later. |
 
 ---
 

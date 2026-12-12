@@ -11,6 +11,7 @@ In the automation editor, **Add trigger** and **Add condition** list Suunto's ow
 | Trigger | Fields |
 |---------|--------|
 | **New workout** | Sport (one or more), minimum distance, minimum duration, commutes (include / only / exclude), only with a route record |
+| **New personal record** | Record (one or more of farthest / longest / hardest workout, biggest climb, fastest pace, longest streak, best time over a distance), sport (1.0.43+) |
 | **Woke up** | Slept less than, slept more than, readiness below |
 | **AI report ready** | Daily insight, weekly summary, or either |
 
@@ -113,7 +114,7 @@ With more than one account and no `config_entry_id`, the response is `accounts`:
 
 ## Logbook and System information  *(since 1.0.39)*
 
-New workouts, wake-ups and AI reports appear in the logbook as one readable line in your server language, for example *new workout: Cycling, 32.4 km, 1:12 h, TSS 85*. Settings > System > Repairs > (three dots) > **System information** has a Suunto section; see [[Troubleshooting & FAQ]].
+New workouts, new personal records, wake-ups and AI reports appear in the logbook as one readable line in your server language, for example *new workout: Cycling, 32.4 km, 1:12 h, TSS 85* or *new personal record: Cycling: farthest workout 84.2 km (was 80.1 km)*. Settings > System > Repairs > (three dots) > **System information** has a Suunto section; see [[Troubleshooting & FAQ]].
 
 ---
 
@@ -179,6 +180,32 @@ actions:
 
 ---
 
+## React to a new personal record (the `suunto_app_new_record` event)  *(since 1.0.43)*
+
+Fired once per record when a workout that started in the last 7 days beats one of your records. Only an improvement on a record that was already known counts: a fresh install, a first best time over a distance, or an older workout found by the weekly history scan announce nothing. The `suunto_app_new_workout` event of that workout also lists the records it broke, under `records` (for example `["farthest_workout", "best_effort_5k"]`).
+
+| Field | Meaning |
+|-------|---------|
+| `record` | `farthest_workout`, `longest_workout`, `hardest_workout`, `biggest_climb`, `fastest_pace`, `longest_streak` or `best_effort` |
+| `value`, `previous` | The new and the old record, in `unit` |
+| `unit` | `m` (distance, climb), `min` (duration), `TSS`, `min/km` (pace), `d` (streak days), `s` (best time) |
+| `distance` | Best time only: `1k`, `5k`, `10k`, `half_marathon` or `marathon` |
+| `key`, `activity`, `start_time` | The workout that set it (for a streak: the newest recent workout) |
+| `entry_id` | The Suunto account |
+
+```yaml
+triggers:
+  - trigger: suunto_app.new_record
+    options:
+      record: [farthest_workout, best_effort]
+actions:
+  - action: notify.notify
+    data:
+      message: "New record: {{ trigger.data.record }} {{ trigger.data.value }} {{ trigger.data.unit }}"
+```
+
+The [[Blueprints]] page has a ready one with a nicely formatted line.
+
 ## React to waking up (the `suunto_app_woke_up` event)
 
 Fired once when a new sleep night first reaches the integration, i.e. after your morning watch sync plus up to one poll - not at the moment you wake. The night already announced is remembered across restarts (since 1.0.38), so a morning that synced while Home Assistant was off is still announced; an out-of-date night never is. The watch also syncs during the night, so a night only counts once its last part ends at 4:00 or later the next morning; a fragment that arrives at 2 a.m. waits for the rest of the night (since 1.0.31).
@@ -216,6 +243,7 @@ Every event above is also an **event entity** on the Suunto device, so you can b
 | Event entity | Event types | Mirrors |
 |--------------|-------------|---------|
 | Workout | `new_workout` | `suunto_app_new_workout` |
+| Personal record (1.0.43+) | `new_record` | `suunto_app_new_record` |
 | Morning | `woke_up` | `suunto_app_woke_up` |
 | AI report (only with the AI on) | `daily_insight`, `weekly_summary` | `suunto_app_ai_insight`, `suunto_app_ai_weekly_summary` |
 
@@ -234,11 +262,12 @@ actions:
 
 ## Blueprints
 
-Twelve ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons for all twelve are on [[Blueprints]].
+Thirteen ready-to-import blueprints ship in the repo under `blueprints/automation/suunto_app/`. Each asks for an *action* (e.g. "Send a notification") and the entities/thresholds it needs. Import buttons for all thirteen are on [[Blueprints]].
 
 | Blueprint | What it does |
 |-----------|--------------|
 | New Workout Notification | Runs your action with a one-line workout summary on `suunto_app_new_workout`. |
+| New Personal Record | Runs your action with a one-line summary on `suunto_app_new_record`, for all records or only the ones you pick. |
 | Low Readiness Alert | Runs your action once when Readiness drops below your threshold. |
 | Unusual Recovery Alert | Runs your action when the *Unusual recovery* binary sensor turns on. |
 | Weekly Training Digest | Runs your action with a weekly summary on the day(s)/time you pick. |

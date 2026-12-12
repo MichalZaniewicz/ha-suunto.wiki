@@ -10,6 +10,12 @@ Runs your action with a one-line workout summary whenever `suunto_app_new_workou
 
 [![Open your Home Assistant instance and show the blueprint import dialog with the new-workout-notification blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fnew_workout_notification.yaml)
 
+## [New Personal Record](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/new_record_notification.yaml)
+
+Runs your action when a workout from the last 7 days beats one of your records (`suunto_app_new_record`): the farthest, longest or hardest workout, the biggest climb, the fastest pace, the longest streak, or a best time over 1 km, 5 km, 10 km, a half or a full marathon. Pick only some records, or leave it empty for all. Use `{{ record_summary }}` in your action for a ready line such as *New record! Farthest workout: 84.2 km (was 80.1 km), Cycling*. Only an improvement on a record that was already known counts. Since 1.0.43.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with the new-personal-record blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMichalZaniewicz%2Fha-suunto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsuunto_app%2Fnew_record_notification.yaml)
+
 ## [Low Readiness Alert](https://github.com/MichalZaniewicz/ha-suunto/blob/main/blueprints/automation/suunto_app/low_readiness_alert.yaml)
 
 Runs your action once when the Readiness sensor drops below a threshold you set.

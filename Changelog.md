@@ -1,5 +1,49 @@
 Notable changes per release. Releases are published on GitHub (HACS reads them); beta pre-releases are tagged `X.Y.ZbN`. This mirrors `CHANGELOG.md` in the repo.
 
+## 1.0.43
+- **New personal record: an event, a trigger and a blueprint.** When a
+  workout from the last 7 days beats one of your records (farthest, longest,
+  hardest, biggest climb, fastest pace, longest streak, or a best effort
+  over 1 km, 5 km, 10 km, a half or a full marathon), Home Assistant gets a
+  `suunto_app_new_record` event with the record, the new value and the old
+  one. It shows in the logbook ("Cycling: farthest workout 84.2 km (was 80.1
+  km)"), as a new *Personal record* event entity, as a *New personal record*
+  trigger in the automation editor (filter by record and sport), and the
+  `suunto_app_new_workout` event now lists the records that workout broke.
+  A fresh install, a first best effort over a distance, or an older workout
+  found by the weekly history scan announce nothing. New blueprint *New
+  Personal Record* (13 blueprints).
+- **Fewer requests to Suunto**, same data:
+  - the hourly poll fetches workouts from the last 7 days only (one page);
+    the whole 90-day window comes every 6 hours, after a start and on Sync
+    now, and the workouts in between are held as before;
+  - the lifetime totals are fetched when a new workout arrives (and once
+    more an hour later, as Suunto can update them late), otherwise every 6
+    hours. A failed fetch keeps the last totals instead of blanking them;
+  - between 23:00 and 4:00 the live poll runs at most once an hour and the
+    hourly one at most every 3 hours. The first poll after midnight always
+    runs (today's steps start over), and Sync now always fetches;
+  - diagnostics show how many requests went to Suunto since the start, per
+    endpoint, with an estimate per day.
+- **Tidier device page.** *Last sync* moves to Diagnostic and the two
+  automatic AI switches to Configuration, so the main list holds your data.
+  Entity ids and automations do not change.
+- **Fix the Sport colours straight from Repairs.** The notice about lines
+  that match no sport now has a Fix button: it opens the whole Sport colours
+  option as text, with the lines that do not work and the known sports
+  above it. Saving reloads the integration and checks the lines again; no
+  trip to Configure > General settings needed.
+- **The calendar link for others** (Configure, `.ics`):
+  - an address with a letter outside plain ASCII in it (a typo, `ą` in
+    place of `a`) answered with an internal error (500) and a traceback in
+    the log; it now answers 404 like any other wrong link;
+  - while the integration reloads, or cannot start because Suunto does not
+    answer, a good link answers "try again later" (503, with Retry-After)
+    instead of 404. Some calendar apps drop a subscription that answers 404;
+  - turning the link off now drops it even when the reload that follows
+    fails. Before, the old token stayed in that case, and turning the link
+    on again brought the old link back instead of a new one.
+
 ## 1.0.42
 - **"Last night" means last night everywhere.** 1.0.41 fixed the AI insight;
   the same older night could still show up as last night in four more
